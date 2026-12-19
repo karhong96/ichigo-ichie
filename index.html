@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Japan photo atlas</title>
-<meta name="description" content="Photos from my travels in Japan, pinned where I took them.">
+<title>Ichigo Ichie</title>
+<meta name="description" content="Japan, one moment at a time. Photos from my travels, pinned where I took them.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Japan photo atlas">
-<meta property="og:description" content="Photos from my travels in Japan, pinned where I took them.">
+<meta property="og:title" content="Ichigo Ichie">
+<meta property="og:description" content="Japan, one moment at a time. Photos from my travels, pinned where I took them.">
 <meta property="og:url" content="https://karhong96.github.io/japan-photo-atlas/">
 <meta property="og:image" content="https://karhong96.github.io/japan-photo-atlas/gallery/cover.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -270,7 +270,7 @@ html:has(#lb[open]){overflow:hidden}
   <img id="cover" alt="" fetchpriority="high"><p id="ccap"></p>
   <div class="wrap">
     <div>
-      <h1 id="ttl">Japan photo atlas</h1>
+      <h1 id="ttl">Ichigo Ichie</h1>
       <p id="intro">Your photos pinned where you took them, replayed day by day and sorted by colour and mood.</p>
       <div id="status" role="status">Loading…</div>
     </div>
@@ -362,8 +362,8 @@ html:has(#lb[open]){overflow:hidden}
       <p class="note" id="xcover"></p>
     </div>
     <div class="xform">
-      <label for="xt">Site title</label><input id="xt" type="text" maxlength="80" value="Japan photo atlas">
-      <label for="xi">Introduction</label><textarea id="xi" rows="3" maxlength="400" placeholder="A line or two for visitors, like where and when you travelled">Photos from my travels in Japan, pinned where I took them.</textarea>
+      <label for="xt">Site title</label><input id="xt" type="text" maxlength="80" value="Ichigo Ichie">
+      <label for="xi">Introduction</label><textarea id="xi" rows="3" maxlength="400" placeholder="A line or two for visitors, like where and when you travelled">Japan, one moment at a time. Photos from my travels, pinned where I took them.</textarea>
       <div class="xb"><button id="xgo" type="button">Export zip</button><button id="xclose" type="button">Close</button></div>
       <p id="xmsg" role="status"></p>
     </div>
@@ -1028,7 +1028,7 @@ $('xgo').onclick=async()=>{
         b.close?.()}
       g.file(`full/${p.id}.jpg`,full||p.thumb);if(mid)g.file(`mid/${p.id}.jpg`,mid);g.file(`thumb/${p.id}.jpg`,p.thumb);
       const o={};for(const k of KEEP)if(p[k]!=null&&p[k]!=='')o[k]=p[k];o.place=pname(p);out.push(o)}
-    g.file('photos.json',JSON.stringify({title:$('xt').value.trim()||'Japan photo atlas',intro:$('xi').value.trim(),exported:Date.now(),cover:cov.id,sizes:['thumb','mid','full'],notes:Object.fromEntries(chapters(favs).map(c=>[c.key,notes[noteKey(c)]]).filter(x=>x[1])),photos:out}));
+    g.file('photos.json',JSON.stringify({title:$('xt').value.trim()||'Ichigo Ichie',intro:$('xi').value.trim(),exported:Date.now(),cover:cov.id,sizes:['thumb','mid','full'],notes:Object.fromEntries(chapters(favs).map(c=>[c.key,notes[noteKey(c)]]).filter(x=>x[1])),photos:out}));
     msg('Packing the zip…');const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
     msg(`Zip ready (${(blob.size/1e6).toFixed(0)} MB). Confirm the download…`);
     await dl.save({filename:'japan-atlas-gallery.zip',data:blob});
