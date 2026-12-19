@@ -383,7 +383,7 @@ html:has(#lb[open]){overflow:hidden}
 <footer class="band"><div class="wrap"><p id="foot">Photos are read in your browser and never uploaded. They're kept on this device only, resized to 1600 px, so they're still here next time you open the page. Repeat copies are skipped when you add them, and lookalikes can be reviewed under Duplicates. The location, date and camera details come from each photo's own data; a photo without GPS can be placed by typing the place name, pasting coordinates or clicking the map. Base map: Natural Earth.</p></div></footer>
 <div id="drop">Drop photos to add them</div>
 <dialog id="lb" aria-label="Photo">
-  <div class="lbtop"><span id="lbn"></span><button id="lbx" type="button" aria-label="Close">×</button></div>
+  <div class="lbtop"><span id="lbn"></span><p class="sr" id="lbsay" aria-live="polite"></p><button id="lbx" type="button" aria-label="Close">×</button></div>
   <div class="lbs" id="lbs"><figure class="lbf" id="lbf"><img id="lbimg" alt=""><span class="stamp" id="lbstamp" aria-hidden="true" hidden></span></figure>
     <button class="lbnav" id="lbp" type="button" aria-label="Previous photo">‹</button><button class="lbnav" id="lbq" type="button" aria-label="Next photo">›</button></div>
   <div class="lbc">
@@ -692,7 +692,7 @@ const roMap=new ResizeObserver(()=>drawPins());roMap.observe(svg);
 function buildDays(){days=[...new Set(photos.filter(p=>p.time!=null&&p.lat!=null).map(p=>dkey(p.time)))].sort();
   const d=$('day');d.max=days.length;if(dayIdx>days.length||dayIdx===0)dayIdx=days.length;d.value=dayIdx;d.disabled=!days.length;$('play').disabled=days.length<2;dayLabel()}
 function dayEnd(){if(!days.length||dayIdx>=days.length)return Infinity;if(dayIdx===0)return -Infinity;const [y,m,d]=days[dayIdx-1].split('-').map(Number);return new Date(y,m-1,d,23,59,59,999).getTime()}
-function dayLabel(){$('dayl').textContent=!days.length?'No dated photos':dayIdx>=days.length?`All ${days.length} days`:dayIdx===0?'Start':`Day ${dayIdx} · ${fmtDay(days[dayIdx-1])}`}
+function dayLabel(){const t=!days.length?'No dated photos':dayIdx>=days.length?`All ${days.length} days`:dayIdx===0?'Start':`Day ${dayIdx} · ${fmtDay(days[dayIdx-1])}`;$('dayl').textContent=t;$('day').setAttribute('aria-valuetext',t.replace(' · ',', '))}
 $('day').addEventListener('input',e=>{dayIdx=+e.target.value;dayLabel();drawPins();stopPlay()});
 function stopPlay(){clearInterval(playT);playT=null;$('play').textContent='Play'}
 $('play').onclick=()=>{if(playT)return stopPlay();if(dayIdx>=days.length)dayIdx=0;$('play').textContent='Pause';
@@ -868,6 +868,8 @@ function drawLb(){const p=cur();if(!p)return lb.close();const i=lbL.indexOf(p.id
   im.alt=label(p);
   const sp=$('lbstamp');if(p.time!=null&&!p.timeGuess){const d=new Date(p.time);sp.textContent="'"+String(d.getFullYear()).slice(2)+' '+(d.getMonth()+1)+' '+d.getDate();sp.hidden=false}else sp.hidden=true;
   $('lbn').textContent=i>=0?`${nf(i+1)} / ${nf(lbL.length)}`:'';
+  /* screen readers hear which photo is now showing after a swipe, arrow key or button */
+  if($('lbsay').dataset.id!==p.id){$('lbsay').dataset.id=p.id;$('lbsay').textContent=(p.lat!=null||p.sample?label(p):'Place unknown')+(i>=0?`, photo ${nf(i+1)} of ${nf(lbL.length)}`:'')}
   $('lbt').textContent=p.lat!=null||p.sample?label(p):'Place unknown';
   const m=MOOD[p.mood],set=[p.f&&'f/'+(+p.f).toFixed(1).replace(/\.0$/,''),p.exp&&fmtExp(p.exp),p.iso&&'ISO '+p.iso,flOf(p)&&flOf(p)+' mm'].filter(Boolean).join(', ');
   $('lbm').innerHTML=[p.time!=null&&!p.timeGuess&&esc(fmtTime(p.time)),p.cam&&esc(p.cam),set&&esc(set),m&&`<span><span class="dot" style="background:${m.c}"></span>${esc(m.n)}</span>`].filter(Boolean).map(x=>x.startsWith('<span')?x:`<span>${x}</span>`).join('');
