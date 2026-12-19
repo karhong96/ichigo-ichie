@@ -7,126 +7,152 @@
 <meta name="claude:search" content="A personal photo atlas of Japan: drop in your photos and each one is pinned on a map of Japan from its GPS data, with a timeline slider that replays the trip day by day and draws the route. A second view sorts the photos by colour and mood, such as sakura pink, neon night or blue hour, on a colour wheel. Photos are read in the browser and never uploaded. Like a travel map, photo journal or colour-sorted gallery. Photos without GPS can be placed by typing a place name, searching the web or asking Claude to recognise the photo. Handles thousands of photos and finds duplicates.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+2:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+/* Pocket photo album: cool album board, white prints, slate ink.
+   One loud element: the orange LED date stamp of a film compact. Orange always means time (stamps, replay readout, route). */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#111318);--ink:light-dark(#17181c,#eef0f3);--mute:light-dark(#5d6068,#a3a8b3);
---line:light-dark(#e4e1db,#262a33);--card:light-dark(#f6f4f0,#181b22);
---red:#c8322a;--redink:#ffffff;--acc:light-dark(#c8322a,#ff6a5a);
---sea:light-dark(#1d3557,#0b1626);--land:light-dark(#efe9de,#2a303c);--coast:light-dark(#c9bfae,#3d4554)}
+--bg:light-dark(#edefea,#15191b);--sheet:light-dark(#f9faf7,#1e2427);--ink:light-dark(#1e2a2f,#e9ece8);--mute:light-dark(#566265,#9aa5a6);
+--line:light-dark(#cdd3cc,#2e373a);--card:var(--sheet);
+--stamp:light-dark(#ff7a1a,#ff8a2e);--lcd:light-dark(#1e2a2f,#0b0e0f);
+--acc:var(--ink);--red:var(--ink);--redink:var(--bg);
+--sea:light-dark(#bfd0d3,#0f1a1e);--land:light-dark(#f9faf7,#273034);--coast:light-dark(#8fa3a6,#46555a);
+--print-shadow:light-dark(0 1px 2px rgba(30,42,47,.14),0 1px 2px rgba(0,0,0,.5));
+--font:"M PLUS 2","Hiragino Sans","Yu Gothic",system-ui,sans-serif;--dot:"DotGothic16",ui-monospace,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:clip}
 .band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-header{background:var(--red);color:var(--redink);padding-block:clamp(18px,2.6vw,30px)}
-header .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between}
-h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0;font-weight:900;letter-spacing:-.01em}
-header p{margin:6px 0 0;max-width:60ch;opacity:.92}
-h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 6px;font-weight:900}
+
+/* cover */
+header.band{padding-block:clamp(28px,5vw,64px) 0}
+header+.band{padding-top:clamp(20px,2.5vw,32px)}
+header .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(40px,7vw,84px);line-height:.95;margin:0;font-weight:800;letter-spacing:-.035em}
+header p{margin:14px 0 0;max-width:46ch;color:var(--mute);font-size:17px}
+#status{min-height:24px;font-size:14px;margin-top:10px;color:var(--mute)}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.025em}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
-button,.btn{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header .solid{background:#fff;color:var(--red);border-color:#fff}
+
+/* controls */
+button,.btn{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;position:relative}
+button:hover:not(:disabled),.btn:hover{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.solid,header .solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 header .btn input{position:absolute;opacity:0;width:1px;height:1px}
-#status{min-height:24px;font-size:14px;margin-top:4px}
-.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start}
+
+/* map + viewer */
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
-.mapbox{position:relative;background:var(--sea);border-radius:14px;overflow:hidden;touch-action:none}
+.mapbox{position:relative;background:var(--sea);border-radius:4px;overflow:hidden;touch-action:none}
 #map{display:block;width:100%;height:clamp(380px,62vh,640px);cursor:grab;user-select:none}
 #map.placing{cursor:crosshair}
 #map .land{fill:var(--land);stroke:var(--coast)}
-#map .route{fill:none;stroke:var(--acc);stroke-linecap:round;stroke-linejoin:round}
-#map .pin{cursor:pointer;stroke:#fff}
-#map .pin.sel{stroke:var(--acc)}
-#map text{fill:#fff;font-weight:700;paint-order:stroke;stroke:rgba(0,0,0,.45)}
-.zoom{position:absolute;right:12px;top:12px;display:grid;gap:8px}
-.zoom button{width:44px;padding:0;justify-content:center;background:rgba(255,255,255,.92);color:#17181c;border:0;font-size:22px}
-.maptip{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);width:fit-content;background:rgba(10,14,22,.72);color:#fff;font-size:13px;padding:4px 12px;border-radius:99px;pointer-events:none}
-.time{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px}
+#map .route{fill:none;stroke:var(--stamp);stroke-linecap:round;stroke-linejoin:round}
+#map .pin{cursor:pointer;stroke:var(--sheet)}
+#map .pin.sel{stroke:var(--ink)}
+#map text{fill:var(--ink);font-weight:700;paint-order:stroke;stroke:var(--land)}
+#map text.n{fill:#fff;stroke:rgba(0,0,0,.4)}
+.zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+.zoom button{width:44px;padding:0;justify-content:center;font-size:20px;box-shadow:var(--print-shadow)}
+.maptip{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);width:fit-content;background:var(--sheet);color:var(--mute);font-size:13px;padding:4px 10px;border-radius:4px;pointer-events:none}
+
+/* trip replay: the camera's LCD */
+.time{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}
 .time label{font-weight:700}
-#day{flex:1 1 220px;accent-color:var(--acc);height:44px}
-#dayl{font-weight:700;min-width:15ch}
-.tbtn{border-color:var(--acc);color:var(--acc)}
-.viewer{display:grid;gap:14px}
-.shot{position:relative;background:#0c0d10;border-radius:14px;aspect-ratio:var(--ar,3/2);width:100%;max-height:min(72vh,680px);margin-inline:auto;overflow:hidden;display:grid;place-items:center}
+#day{flex:1 1 220px;accent-color:var(--stamp);height:44px}
+#dayl{font:16px/1 var(--dot);color:var(--stamp);background:var(--lcd);padding:9px 12px;border-radius:4px;min-width:22ch;text-align:center;letter-spacing:.04em;text-shadow:0 0 6px rgba(255,122,26,.55)}
+.tbtn{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* the print */
+.viewer{display:grid;gap:16px}
+.shot{position:relative;background:var(--sheet);padding:12px 12px 12px;border-radius:2px;box-shadow:var(--print-shadow),0 10px 28px -14px rgba(30,42,47,.35);aspect-ratio:var(--ar,3/2);width:100%;max-height:min(72vh,680px);margin-inline:auto;overflow:hidden;display:grid;place-items:center}
 .shot.tall{width:min(100%,calc(min(72vh,680px) * var(--ar)))}
-.shot img{width:100%;height:100%;object-fit:contain;display:block}
-.tag{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:2px 10px;border-radius:99px}
+.shot img{width:100%;height:100%;object-fit:contain;display:block;background:light-dark(#e3e6e1,#101416)}
+.stamp{position:absolute;right:26px;bottom:22px;font:clamp(15px,1.9vw,22px)/1 var(--dot);color:#ff8a2e;letter-spacing:.12em;text-shadow:0 0 2px rgba(255,170,90,.9),0 0 9px rgba(255,110,20,.75);pointer-events:none;white-space:pre}
+.tag{position:absolute;left:22px;top:22px;background:var(--sheet);color:var(--ink);font-size:13px;font-weight:600;padding:2px 8px;border-radius:3px}
 .vh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.vh h3{margin:0;font-size:24px;line-height:1.15;font-weight:900}
+.vh h3{margin:0;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
 .vh span{color:var(--mute);font-size:14px}
-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;font-size:15px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;margin:0;font-size:15px}
 dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
-.pal{display:flex;height:34px;border-radius:8px;overflow:hidden}
+.pal{display:flex;height:14px;border-radius:2px;overflow:hidden}
 .pal i{flex:1}
 .vb{display:flex;flex-wrap:wrap;gap:8px}
-.vb button{border-color:var(--line);font-size:14px;padding:0 14px}
+.vb button{font-size:14px;padding:0 14px}
 .mood{display:inline-flex;align-items:center;gap:6px}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
-.mx{border-top:1px solid var(--line)}
-.mx .lead{color:var(--mute);margin:0 0 20px;max-width:62ch}
-.mgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:clamp(16px,3vw,40px);align-items:start}
+
+/* colour and mood */
+.mx{border-top:1px solid var(--line);margin-top:clamp(12px,2vw,24px)}
+.mx .lead{color:var(--mute);margin:0 0 24px;max-width:62ch}
+.mgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:clamp(16px,3vw,44px);align-items:start}
 @media(max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
 .wheel{position:relative;aspect-ratio:1;max-width:460px;width:100%;margin:0 auto}
-.ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(hsl(0 75% 55%),hsl(60 75% 55%),hsl(120 60% 45%),hsl(180 65% 45%),hsl(240 65% 58%),hsl(300 65% 58%),hsl(360 75% 55%));-webkit-mask:radial-gradient(circle,transparent 63%,#000 64%,#000 70%,transparent 71%);mask:radial-gradient(circle,transparent 63%,#000 64%,#000 70%,transparent 71%)}
+.ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(hsl(0 75% 55%),hsl(60 75% 55%),hsl(120 60% 45%),hsl(180 65% 45%),hsl(240 65% 58%),hsl(300 65% 58%),hsl(360 75% 55%));-webkit-mask:radial-gradient(circle,transparent 66%,#000 67%,#000 70%,transparent 71%);mask:radial-gradient(circle,transparent 66%,#000 67%,#000 70%,transparent 71%)}
 #wheel{position:absolute;inset:0;width:100%;height:100%}
 #wheel circle.d{stroke:var(--bg);stroke-width:2;cursor:pointer}
 #wheel circle.d.sel{stroke:var(--ink);stroke-width:3}
 #wheel circle.d.off{opacity:.15}
 #wheel .g{fill:none;stroke:var(--line)}
 #wheel text{fill:var(--mute);font-size:6.5px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.chips button{border:1px solid var(--line);font-weight:500;padding:0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chips button{font-weight:500;padding:0 12px;min-height:40px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chips b{font-weight:700;opacity:.7}
-.gtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;color:var(--mute);font-size:14px}
-.gtop button{border:1px solid var(--line);min-height:40px;font-size:14px;color:var(--ink)}
-#grid{display:flex;flex-wrap:wrap;gap:8px}
+.chips b{font-weight:700;opacity:.6}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;color:var(--mute);font-size:14px}
+.gtop button{min-height:40px;font-size:14px}
+#grid{display:flex;flex-wrap:wrap;gap:10px}
 #grid::after{content:"";flex:100 1 0}
-#grid button{padding:0;border:0;border-radius:8px;overflow:hidden;display:block;position:relative;min-height:0;max-width:100%}
+@media(max-width:600px){#grid button{flex:1 1 calc(50% - 5px)!important}}
+#grid button{padding:4px;border:0;border-radius:1px;background:var(--sheet);box-shadow:var(--print-shadow);overflow:hidden;display:block;position:relative;min-height:0;max-width:100%}
 #grid img{width:100%;height:100%;object-fit:cover;display:block}
-#grid button.sel{outline:3px solid var(--acc);outline-offset:2px}
-#grid i{position:absolute;left:0;right:0;bottom:0;height:6px}
+#grid button.sel{outline:2px solid var(--ink);outline-offset:3px}
+#grid i{position:absolute;left:4px;right:4px;bottom:4px;height:4px}
 .gb{display:flex;gap:8px;flex-wrap:wrap}
-#dups{border-color:var(--acc);color:var(--acc)}
-#more{margin:16px auto 0;display:flex;border-color:var(--line)}
-#dpanel{border:2px solid var(--acc);border-radius:12px;padding:14px;margin-bottom:16px;display:grid;gap:14px}
+#dups{border-color:var(--ink)}
+#more{margin:20px auto 0;display:flex}
+#dpanel{border:1px solid var(--ink);background:var(--sheet);border-radius:4px;padding:16px;margin-bottom:16px;display:grid;gap:14px}
 .dtop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .dtop p{margin:0;font-size:14px;color:var(--mute);flex:1 1 260px}
-.dtop button{background:var(--acc);border-color:var(--acc);color:#fff}
+.dtop button{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .dg{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;border-top:1px solid var(--line);padding-top:12px}
 .dg figure{margin:0;flex:0 0 150px;display:grid;gap:6px;align-content:start}
-.dg img{width:150px;height:110px;object-fit:cover;border-radius:6px;display:block}
+.dg img{width:150px;height:110px;object-fit:cover;border-radius:1px;display:block}
 .dg figcaption{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
-.dg button{font-size:13px;min-height:40px;padding:0 10px;border:1px solid var(--line)}
+.dg button{font-size:13px;min-height:40px;padding:0 10px}
 #map text.n{pointer-events:none}
-.placer{border:2px solid var(--acc);border-radius:12px;padding:14px;display:grid;gap:10px}
+
+/* placing a photo */
+.placer{border:1px solid var(--ink);background:var(--sheet);border-radius:4px;padding:16px;display:grid;gap:10px}
 .placer>label{font-weight:700}
 .pr{display:flex;gap:8px}
-.pr input{flex:1;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.pr button{border-color:var(--line)}
+.pr input{flex:1;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 #psug{display:grid;gap:4px}
-#psug button{border:1px solid var(--line);border-radius:10px;justify-content:space-between;font-weight:500;width:100%;text-align:left}
+#psug button{justify-content:space-between;font-weight:500;width:100%;text-align:left}
 #psug button small{color:var(--mute);font-size:13px}
-#psug button:first-child{border-color:var(--acc)}
+#psug button:first-child{border-color:var(--ink)}
 #psug p{margin:0;font-size:14px;color:var(--mute)}
-#psug .web{border-style:dashed;border-color:var(--acc);color:var(--acc)}
+#psug .web{border-style:dashed;border-color:var(--ink)}
 #psug .src{font-size:13px}
-#psug .src a{color:var(--acc)}
+#psug .src a{color:var(--ink)}
 #psug .busy{padding:10px 0}
-.guess{border-color:var(--acc);background:var(--acc);color:#fff;justify-content:space-between;width:100%;border-radius:10px}
-.guess small{font-weight:500;font-size:13px;opacity:.9}
+.guess{background:var(--ink);border-color:var(--ink);color:var(--bg);justify-content:space-between;width:100%}
+.guess small{font-weight:500;font-size:13px;opacity:.8}
 #psug .why{font-size:14px;color:var(--ink)}
 .chk{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px}
-.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.chk input{width:20px;height:20px;accent-color:var(--ink)}
 .placer .note{margin:0}
 .empty{color:var(--mute);padding:20px 0}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{max-width:1240px}
+footer p{max-width:76ch;margin:0}
 .note{font-size:13px;color:var(--mute)}
-#drop{position:fixed;inset:0;background:color-mix(in srgb,var(--red) 88%,transparent);color:#fff;display:none;place-items:center;font-size:clamp(26px,4vw,40px);font-weight:900;z-index:9;pointer-events:none}
+#drop{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 90%,transparent);color:var(--ink);display:none;place-items:center;font-size:clamp(28px,4.5vw,48px);font-weight:800;letter-spacing:-.02em;z-index:9;pointer-events:none;outline:3px dashed var(--ink);outline-offset:-18px}
 #drop.on{display:grid}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
@@ -152,7 +178,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
       <div class="mapbox">
         <svg id="map" role="img" aria-label="Map of Japan with a pin for each photo"><g id="vp"><path class="land" d="M368.0 391.8L366.5 393.3L363.7 392.8L362.1 390.7L362.6 388.3L365.5 386.4L368.3 390.1L368.0 391.8ZM528.9 327.1L525.8 327.2L525.1 326.8L526.9 325.8L527.1 324.2L528.2 321.2L528.2 320.4L525.7 320.2L525.9 316.9L527.7 313.6L532.7 308.3L534.1 307.4L534.3 309.6L532.7 315.0L532.5 317.0L536.4 317.4L533.9 323.8L528.9 327.1ZM418.5 468.5L415.0 471.9L412.0 471.6L410.4 470.1L409.9 468.2L412.8 465.3L415.3 461.1L417.6 459.2L419.4 458.2L420.8 458.2L417.6 464.1L418.5 468.5ZM279.0 629.5L275.3 630.3L273.3 629.4L271.4 624.5L275.0 621.4L279.7 624.4L280.7 625.3L279.0 629.5ZM289.9 624.1L287.1 624.5L287.0 622.2L289.3 617.0L289.5 613.2L291.6 608.3L292.5 607.2L293.2 606.9L293.9 608.4L293.1 614.3L291.0 618.8L289.9 624.1ZM261.6 550.8L259.0 552.2L258.7 550.9L257.6 550.2L259.4 548.3L259.4 547.5L258.2 546.2L259.6 541.2L259.2 539.1L264.3 538.4L265.3 540.3L265.3 546.4L261.6 550.8ZM235.6 475.1L233.5 476.7L232.6 474.2L233.5 467.2L237.4 468.6L237.4 470.8L235.6 475.1ZM239.0 465.9L238.3 467.8L236.2 466.4L235.2 465.2L237.2 459.1L236.9 456.8L237.1 455.7L241.1 452.5L241.8 453.1L242.1 454.0L241.7 455.4L241.9 458.4L238.9 463.3L239.0 465.9ZM215.7 528.6L216.9 529.7L218.8 529.1L220.2 529.0L221.3 529.5L222.6 532.3L223.1 533.9L220.7 534.1L219.7 534.5L218.5 536.6L216.6 535.8L215.4 534.9L215.2 533.5L215.7 528.6ZM271.2 543.1L268.4 543.2L267.2 542.8L266.7 541.5L270.7 538.9L273.8 539.4L272.4 541.7L271.2 543.1ZM617.2 26.7L616.0 29.2L614.3 25.4L613.9 21.4L614.9 21.4L616.7 22.0L617.1 24.0L617.2 26.7ZM624.4 35.2L622.2 35.5L619.6 33.8L619.2 31.8L621.1 30.1L623.0 30.7L624.9 32.9L625.5 34.0L624.4 35.2ZM565.7 156.8L565.0 157.0L564.2 156.6L563.4 153.6L564.1 152.0L566.2 150.9L568.2 150.6L566.5 156.1L565.7 156.8ZM399.7 460.7L399.1 461.4L398.5 461.2L396.5 463.1L396.0 461.3L394.4 460.1L394.2 459.2L398.9 458.6L400.4 459.1L399.7 460.7ZM564.9 450.9L564.6 452.8L562.8 452.4L562.0 451.2L562.1 449.0L563.9 449.0L564.9 450.9ZM229.0 526.4L228.2 526.8L227.2 523.2L226.4 521.9L227.7 521.2L230.1 514.7L230.5 517.3L231.5 519.9L232.4 520.3L231.5 522.2L230.1 522.8L229.0 526.4ZM242.4 511.1L240.2 513.0L238.5 513.0L240.0 510.8L240.2 509.7L241.5 506.8L243.9 505.7L245.0 505.6L243.0 508.6L242.4 511.1ZM252.3 490.0L250.0 491.7L248.4 490.4L249.2 486.8L249.7 485.7L251.6 486.8L252.3 490.0ZM342.3 475.4L341.4 477.0L338.5 476.5L339.7 475.1L340.5 473.4L341.2 473.1L341.7 474.9L342.3 475.4ZM332.2 482.2L333.8 483.7L337.5 483.1L338.0 483.5L336.9 484.8L335.3 486.1L332.3 485.1L330.4 485.1L330.1 482.9L330.3 482.1L332.2 482.2ZM249.8 573.7L248.8 574.4L249.4 571.3L252.0 568.5L252.2 570.3L249.8 573.7ZM653.3 775.3L652.7 775.4L650.7 771.1L651.3 770.9L652.4 771.6L653.8 774.0L653.3 775.3ZM706.2 75.3L710.3 75.5L712.1 75.3L715.2 75.9L727.5 82.0L731.2 82.8L735.1 82.9L737.8 82.4L740.1 80.7L747.6 73.4L755.4 66.6L756.3 66.9L756.3 68.7L755.7 70.8L752.2 77.0L748.4 85.2L747.6 89.4L748.8 93.5L751.2 96.9L753.1 101.5L755.3 107.9L758.4 108.7L760.1 108.8L763.2 106.9L766.1 104.4L768.6 104.1L771.3 104.6L767.8 106.3L764.5 108.3L761.7 112.3L760.6 113.0L757.4 112.8L755.5 112.9L751.7 114.6L748.4 116.4L745.2 118.7L741.8 120.0L738.1 120.3L732.3 122.1L728.6 122.3L721.7 120.6L718.3 121.1L710.9 124.7L704.2 130.1L698.4 136.1L693.5 143.2L691.5 147.0L690.3 151.2L690.2 154.0L689.7 156.6L688.6 158.5L687.2 160.0L683.2 159.1L676.5 155.3L663.7 149.7L650.1 141.1L642.4 136.8L628.0 138.1L614.4 146.3L613.2 145.6L608.0 140.0L605.5 137.8L602.5 137.1L600.2 137.2L598.0 137.6L595.0 140.5L593.8 142.6L593.0 145.0L592.7 146.6L593.1 148.3L596.0 152.0L599.6 154.7L601.2 155.3L604.6 155.1L606.2 155.3L612.0 160.9L618.3 166.1L619.7 167.8L617.4 169.6L614.8 170.5L611.9 170.3L608.9 169.6L603.8 167.4L601.7 169.3L598.3 173.1L596.5 177.3L594.9 179.2L591.2 181.8L587.3 183.1L585.2 182.6L583.7 181.0L582.8 179.1L582.3 176.9L583.2 172.2L585.2 167.9L586.0 163.5L584.3 157.3L583.3 156.0L579.1 152.4L577.2 148.9L576.7 144.5L576.9 142.1L578.0 136.7L579.0 134.0L580.9 133.1L583.0 132.6L586.2 130.7L589.7 128.2L593.1 125.3L596.5 121.8L598.2 118.0L595.4 113.3L594.8 110.5L595.2 107.9L598.2 106.5L601.4 107.5L607.8 111.4L609.0 111.8L613.4 112.0L619.3 112.8L622.8 112.6L624.4 112.0L627.0 108.8L628.2 104.7L627.7 99.5L627.7 94.3L629.3 90.1L634.3 83.2L635.7 79.2L636.2 69.5L638.0 65.2L639.5 60.7L640.2 51.3L638.1 42.4L636.1 38.0L633.7 33.8L634.1 29.8L636.0 26.1L636.0 24.9L636.5 23.9L640.0 23.2L641.7 22.4L643.3 20.7L645.2 19.6L646.6 20.7L647.7 22.5L652.8 27.0L660.7 35.0L670.0 47.2L675.8 53.2L682.0 58.6L688.9 64.1L696.1 68.9L700.8 71.1L704.1 74.7L706.2 75.3ZM296.9 495.9L301.3 497.1L303.1 497.2L304.8 496.6L307.4 495.1L310.1 493.9L312.1 494.5L313.8 495.9L314.7 497.8L314.2 499.9L311.2 504.3L308.6 509.0L314.5 509.9L320.3 509.8L318.9 512.7L318.7 515.3L320.5 516.5L322.0 518.1L321.6 519.6L320.7 521.1L323.9 523.2L323.7 524.7L322.9 526.2L314.9 536.3L312.6 541.4L311.0 547.0L309.5 551.1L308.4 555.3L307.6 559.9L306.1 564.7L306.6 568.9L306.1 573.2L302.2 583.8L299.3 583.6L295.8 582.3L293.5 582.5L292.4 584.9L294.4 589.8L288.1 595.5L281.1 599.4L281.0 597.6L281.7 596.2L282.7 595.1L283.4 593.8L284.4 589.2L283.9 584.7L281.8 579.0L281.7 576.9L283.1 576.1L284.1 575.8L284.7 575.0L284.7 573.1L284.0 571.7L282.0 571.3L280.1 571.3L278.7 573.4L276.9 577.5L276.0 581.6L276.4 583.9L277.2 585.9L279.7 589.3L279.0 591.3L277.9 592.9L268.9 589.3L267.0 589.1L265.4 588.3L263.7 583.7L267.3 582.5L268.4 582.0L268.8 580.5L269.3 575.9L267.6 572.1L266.1 570.8L265.0 569.2L265.7 566.0L265.2 562.0L265.2 556.4L265.8 555.4L269.2 554.3L271.7 551.2L273.8 547.8L277.0 541.8L279.6 535.2L277.1 534.9L275.0 533.7L277.3 530.6L276.6 526.7L273.1 521.9L271.2 516.3L268.2 513.8L266.6 512.9L264.6 514.2L263.0 515.8L264.5 519.5L264.3 522.7L264.5 525.9L266.1 526.1L267.9 525.3L269.5 525.9L270.3 527.6L270.6 529.8L269.9 531.9L268.5 533.0L266.8 532.9L265.1 531.7L263.8 530.1L260.6 529.2L257.3 531.1L254.1 535.1L251.4 537.2L252.7 534.2L253.3 531.0L252.0 528.7L248.9 525.0L248.1 522.8L248.0 520.2L248.5 517.6L251.7 520.6L253.3 524.3L255.7 525.9L258.6 525.9L256.4 520.5L255.5 519.1L252.4 516.7L248.0 512.5L245.3 510.5L246.3 506.3L247.9 505.4L249.2 505.6L253.8 507.1L254.3 505.0L253.6 503.8L253.2 502.5L256.3 500.7L261.2 499.1L262.2 498.4L263.1 496.9L264.3 496.1L267.8 496.1L270.7 494.6L273.1 490.6L273.7 488.4L274.5 486.6L280.6 483.4L282.0 482.9L286.1 483.3L289.7 485.1L291.5 489.0L293.1 493.1L296.9 495.9ZM399.9 469.7L404.4 471.4L409.0 470.9L408.9 478.2L409.5 480.7L410.8 482.9L410.2 486.1L412.2 487.2L406.1 490.8L400.5 495.7L398.2 498.9L396.2 502.4L395.0 506.1L394.2 510.1L392.3 508.5L387.0 502.1L383.6 500.3L378.2 499.3L376.4 499.6L365.2 505.6L363.7 510.0L360.7 516.7L359.2 518.9L357.6 519.5L356.5 520.6L355.2 526.3L351.8 529.8L349.6 529.9L346.0 529.0L344.4 529.5L346.6 523.9L343.1 523.2L339.6 523.3L339.5 519.7L337.5 517.6L339.0 514.9L339.0 512.8L340.0 511.5L340.3 509.8L340.2 508.3L338.0 507.8L336.7 506.8L337.0 502.8L335.7 502.6L332.7 503.3L326.4 506.4L324.7 506.4L327.3 504.2L332.9 501.2L335.4 499.5L341.0 494.7L344.4 492.4L346.2 488.4L346.8 485.9L348.0 483.8L349.0 480.3L350.8 479.2L353.9 476.2L355.6 476.5L357.6 480.1L360.3 482.9L362.2 482.7L365.6 481.2L367.3 480.9L371.2 481.1L374.8 479.3L376.2 477.2L376.8 474.6L375.5 470.2L377.2 470.7L378.8 470.5L382.7 467.7L386.7 466.1L390.8 465.7L395.4 467.2L399.9 469.7ZM622.3 185.1L623.5 185.8L629.6 183.8L628.4 190.0L627.8 196.1L628.2 206.4L628.8 211.1L629.8 215.6L632.4 218.8L635.8 221.1L640.6 228.4L643.3 237.3L645.1 241.7L646.5 246.2L646.9 248.3L647.0 250.4L646.5 253.3L647.0 255.6L646.5 262.8L644.3 271.3L644.0 275.5L642.1 276.4L641.0 278.4L640.0 279.3L638.9 280.0L637.3 280.2L636.2 281.0L635.7 283.3L635.0 285.4L633.6 287.3L632.5 289.5L631.6 294.7L631.3 300.1L630.0 303.8L626.8 304.8L623.1 304.7L618.4 306.5L617.4 307.5L613.6 314.0L612.6 317.9L612.5 322.0L613.6 327.1L615.0 332.1L616.0 341.3L614.9 355.4L613.8 359.9L611.5 363.0L609.7 364.4L608.1 366.1L606.1 370.7L602.8 379.9L602.5 382.2L602.5 384.6L601.6 387.7L601.1 390.7L601.6 394.3L602.6 397.6L607.1 406.2L608.8 408.7L610.8 411.0L603.2 413.5L601.8 414.7L597.3 419.6L595.9 424.2L596.0 429.3L595.2 431.2L594.0 432.7L592.7 433.8L587.6 436.1L584.4 438.5L581.2 442.1L579.9 444.0L577.4 443.4L576.0 441.7L577.4 439.6L577.0 437.1L577.7 430.7L576.9 428.1L579.5 426.2L580.7 423.1L583.4 420.6L585.3 418.4L585.6 416.6L583.9 414.7L582.1 413.3L579.6 413.3L577.1 413.7L575.6 415.5L575.1 418.0L575.2 419.2L575.0 420.2L571.2 423.6L571.7 427.2L572.8 429.0L574.2 429.9L573.8 431.1L572.0 434.0L570.7 434.3L568.4 430.3L565.5 428.1L561.9 428.1L558.2 428.9L555.4 431.6L554.5 433.8L553.9 436.1L554.1 441.7L552.9 446.4L550.6 450.6L549.6 452.1L546.8 454.9L544.9 455.2L543.5 454.0L542.4 452.0L543.8 445.0L543.7 441.0L547.0 439.0L544.3 436.2L541.1 435.0L536.4 436.5L535.1 438.2L534.3 440.5L531.8 443.4L529.1 446.1L526.0 450.7L523.9 456.1L517.1 454.4L513.4 454.0L509.6 454.1L503.0 453.4L495.7 454.5L487.4 456.7L487.9 455.1L494.7 451.9L495.0 450.9L494.3 449.1L492.6 449.0L488.5 449.6L486.5 449.4L485.6 447.4L484.2 446.6L483.3 447.4L483.6 451.1L482.6 451.6L481.2 450.7L481.7 447.8L480.8 443.5L480.7 440.9L482.1 438.6L480.6 437.6L479.1 438.0L477.1 439.1L475.4 440.6L471.7 448.4L470.3 452.9L473.0 456.4L480.3 461.4L481.5 462.7L481.6 464.8L480.7 467.0L478.7 468.0L470.7 469.7L463.7 472.9L461.7 476.2L455.4 488.9L450.3 497.5L443.2 500.5L435.3 497.9L433.4 494.8L431.9 491.1L429.0 487.8L426.4 484.1L424.8 479.7L425.1 472.7L423.9 468.5L425.0 467.3L429.3 464.8L430.7 463.3L433.1 460.0L434.0 458.1L434.1 455.3L432.2 453.8L427.1 453.9L422.0 454.8L418.4 453.5L413.7 450.1L412.3 449.4L407.2 449.2L403.6 449.8L400.1 451.1L396.3 451.4L395.1 452.1L390.7 456.3L387.3 458.9L384.3 460.2L377.9 460.6L374.7 461.4L371.3 462.8L370.4 462.7L366.8 464.6L362.8 466.2L360.6 467.9L356.6 466.8L348.7 469.8L344.9 470.2L340.9 468.5L337.2 465.9L333.7 467.0L331.3 470.9L330.1 478.7L328.8 482.2L328.3 486.4L326.5 485.8L315.9 478.2L315.2 477.9L306.7 479.2L304.4 479.9L301.7 481.4L298.8 482.1L296.1 481.0L293.6 479.2L291.1 479.7L288.6 481.0L287.7 469.5L288.1 468.0L289.7 466.0L291.4 464.3L295.5 463.7L299.7 464.3L302.7 463.5L305.2 461.2L307.9 458.0L310.9 455.4L315.0 453.3L318.9 450.9L322.4 447.6L325.7 444.0L328.7 441.3L332.0 439.1L337.0 433.7L343.6 427.7L346.2 423.3L347.8 422.0L353.5 419.5L361.0 417.6L364.6 417.7L368.2 421.6L370.1 421.1L372.0 420.1L375.9 419.5L379.9 420.2L383.8 420.2L387.7 419.7L395.3 418.4L399.2 416.9L403.1 414.9L416.9 413.5L426.3 410.1L427.8 410.4L429.3 411.1L429.4 413.6L428.2 416.3L429.4 418.0L431.3 419.0L440.2 419.3L442.7 419.9L446.4 418.0L449.9 415.7L453.6 412.7L456.1 409.3L453.8 405.0L453.3 400.4L455.2 395.3L458.1 391.1L461.5 388.5L464.7 385.5L471.0 377.1L475.6 370.3L477.3 362.0L476.3 352.1L480.3 344.7L484.2 343.5L491.8 340.1L495.9 339.1L496.5 340.6L496.3 342.5L490.3 348.7L486.9 351.2L484.8 352.0L483.0 353.1L482.2 355.3L485.2 358.9L486.0 361.6L485.8 364.2L486.0 366.5L489.4 369.0L493.4 369.9L495.0 369.8L496.5 369.2L501.0 363.0L502.0 361.9L515.0 357.4L521.3 354.0L524.8 353.1L528.1 351.3L535.5 344.3L538.2 341.1L540.7 337.6L542.7 333.5L544.3 329.0L546.4 326.2L558.1 319.6L561.9 316.0L563.1 314.3L564.6 309.3L565.6 304.0L567.0 299.9L568.9 296.0L571.5 292.1L574.4 288.5L576.1 284.7L578.6 275.8L579.7 270.9L580.5 269.1L581.8 267.6L582.8 265.7L583.7 263.6L584.1 261.5L584.6 255.0L584.3 250.0L582.3 245.8L580.7 244.6L579.0 244.5L576.4 244.9L574.1 243.2L574.6 241.6L576.9 241.4L578.4 240.6L579.5 239.1L581.6 234.5L582.9 229.6L583.0 227.4L581.3 223.4L580.0 218.6L580.0 216.1L581.4 213.1L583.4 210.7L585.3 210.1L587.2 209.9L589.0 209.0L590.7 207.6L591.6 206.2L593.1 202.1L593.6 199.8L592.7 193.6L593.6 191.9L595.0 190.8L596.8 191.6L598.6 191.8L600.7 191.5L602.8 192.2L603.2 193.8L604.5 204.3L605.2 205.7L606.7 206.8L608.4 206.6L609.9 205.0L610.8 202.8L612.8 202.4L618.7 204.7L620.8 203.0L622.1 200.5L623.3 195.9L622.8 191.8L621.3 190.3L619.9 190.5L618.6 191.7L617.1 192.3L608.4 194.4L608.4 189.9L610.3 183.0L611.3 180.8L612.8 179.8L616.5 181.0L618.3 181.8L622.3 185.1ZM74.2 859.4L72.3 865.7L70.7 866.6L69.1 866.1L67.5 862.6L68.6 861.2L70.2 861.9L71.5 861.7L74.5 856.5L75.2 857.3L74.2 859.4ZM61.1 868.8L59.1 869.4L56.6 868.7L54.4 868.5L54.4 867.3L56.7 866.1L56.8 864.3L57.3 863.4L62.6 865.5L62.4 867.1L61.1 868.8ZM111.5 850.3L108.7 851.3L105.8 850.7L106.3 845.1L107.3 845.9L107.9 847.8L110.1 848.9L111.5 850.3ZM202.5 773.9L199.4 775.7L198.3 777.9L195.4 778.7L192.6 781.7L189.9 782.3L189.9 784.8L191.1 786.9L189.3 787.2L187.4 789.8L187.2 791.7L187.9 793.2L187.8 793.9L185.4 796.1L182.9 796.2L182.8 793.8L183.0 792.0L185.3 787.7L185.4 782.6L187.6 782.1L188.4 781.4L191.8 777.8L192.4 776.2L190.6 774.8L190.8 773.0L191.2 772.3L194.0 772.8L195.1 774.1L195.7 774.3L197.3 773.3L198.1 771.5L201.2 768.1L202.4 764.7L204.9 767.5L204.2 771.2L202.5 773.9ZM226.5 731.2L225.1 731.9L223.3 730.9L222.7 726.3L223.5 724.1L225.0 723.6L226.2 727.6L227.1 729.2L226.5 731.2ZM241.2 711.6L238.4 714.9L235.4 712.0L231.9 710.0L233.5 709.5L234.5 708.7L234.6 707.5L237.0 705.6L241.6 704.2L243.0 704.1L244.7 702.8L245.2 701.5L245.9 701.0L248.8 699.3L249.7 701.2L249.5 702.7L247.3 703.5L245.1 705.6L243.1 708.1L241.3 709.1L240.7 709.8L241.2 711.6ZM237.0 715.8L237.2 716.7L234.0 716.0L232.8 712.3L234.9 713.0L235.5 714.2L237.0 715.8ZM577.4 517.8L576.8 518.2L575.2 516.9L575.0 515.7L575.3 515.0L576.3 514.8L578.4 516.3L577.4 517.8Z"/><polyline class="route" id="route"/><g id="pins"></g></g></svg>
         <div class="zoom"><button id="zin" type="button" aria-label="Zoom in">+</button><button id="zout" type="button" aria-label="Zoom out">−</button><button id="zfit" type="button" aria-label="Fit all photos" style="font-size:15px">Fit</button></div>
-        <div class="maptip" id="tip">Drag to move · scroll or pinch to zoom · click a pin</div>
+        <div class="maptip" id="tip">Drag to move, scroll or pinch to zoom, click a pin</div>
       </div>
       <div class="time">
         <label for="day">Trip replay</label>
@@ -163,13 +189,13 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
     </div>
 
     <div class="viewer" id="viewer">
-      <div class="shot" id="shot"><img id="vimg" alt=""><span class="tag" id="vtag" hidden>Sample</span></div>
+      <div class="shot" id="shot"><img id="vimg" alt=""><span class="tag" id="vtag" hidden>Sample</span><span class="stamp" id="vstamp" aria-hidden="true" hidden></span></div>
       <div class="vh"><h3 id="vplace"></h3><span id="vpos"></span></div>
       <div class="pal" id="vpal" aria-label="Colour palette"></div>
       <dl id="vmeta"></dl>
       <div class="vb">
-        <button id="prev" type="button">← Earlier</button>
-        <button id="next" type="button">Later →</button>
+        <button id="prev" type="button">Earlier</button>
+        <button id="next" type="button">Later</button>
         <button id="place" type="button">Set place</button>
         <button id="del" type="button" hidden>Remove</button>
       </div>
@@ -202,7 +228,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
   </div>
 </section>
 
-<footer class="band"><div class="wrap">Photos are read in your browser and never uploaded. They're kept on this device only, resized to 1600 px, so they're still here next time you open the page. Repeat copies are skipped when you add them, and lookalikes can be reviewed under Duplicates. The location, date and camera details come from each photo's own data; a photo without GPS can be placed by typing the place name, pasting coordinates or clicking the map. Base map: Natural Earth.</div></footer>
+<footer class="band"><div class="wrap"><p>Photos are read in your browser and never uploaded. They're kept on this device only, resized to 1600 px, so they're still here next time you open the page. Repeat copies are skipped when you add them, and lookalikes can be reviewed under Duplicates. The location, date and camera details come from each photo's own data; a photo without GPS can be placed by typing the place name, pasting coordinates or clicking the map. Base map: Natural Earth.</p></div></footer>
 <div id="drop">Drop photos to add them</div>
 
 <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js"></script>
@@ -495,7 +521,7 @@ function markSel(){
 function showViewer(){
   const p=cur(),list=byTime();
   if(!p){$('vimg').removeAttribute('src');$('vplace').textContent='No photos yet';$('vmeta').innerHTML='';$('vpal').innerHTML='';$('vpos').textContent='';return}
-  shape(p.ar||1.5);$('vimg').src=p.turl||p.url;$('vimg').alt=label(p);$('vtag').hidden=!p.sample;
+  shape(p.ar||1.5);$('vimg').src=p.turl||p.url;$('vimg').alt=label(p);$('vtag').hidden=!p.sample;{const sp=$('vstamp');if(p.time!=null&&!p.timeGuess){const d=new Date(p.time);sp.textContent="'"+String(d.getFullYear()).slice(2)+' '+(d.getMonth()+1)+' '+d.getDate();sp.hidden=false}else sp.hidden=true}
   if(!p.sample)fullUrl(p).then(u=>{if(sel===p.id&&u)$('vimg').src=u});
   $('vplace').textContent=label(p);
   const i=list.indexOf(p);$('vpos').textContent=`${nf(i+1)} of ${nf(list.length)}`;
@@ -520,7 +546,7 @@ function sameDay(ph){if(ph?.time==null)return[];const k=dkey(ph.time);return pho
 function openPlacer(){const ph=cur();if(!ph)return;placing=true;svg.classList.add('placing');$('tip').textContent='Click the map where this photo was taken (Esc to cancel)';
   $('placer').hidden=false;$('pq').value='';$('psug').innerHTML='';$('pguess').hidden=!(ai&&imgOK);const n=sameDay(ph).length;$('psamew').hidden=!n;
   $('psamel').textContent=`Also place the other ${nf(n)} unplaced photo${n===1?'':'s'} from ${ph.time!=null?fmtDay(dkey(ph.time)):'that day'}`;$('pq').focus()}
-function closePlacer(){if(webCtl){webCtl.abort();webCtl=null}placing=false;svg.classList.remove('placing');$('placer').hidden=true;$('tip').textContent='Drag to move · scroll or pinch to zoom · click a pin'}
+function closePlacer(){if(webCtl){webCtl.abort();webCtl=null}placing=false;svg.classList.remove('placing');$('placer').hidden=true;$('tip').textContent='Drag to move, scroll or pinch to zoom, click a pin'}
 let sugs=[],ai=null,webOK=false,imgOK=false,webCtl=null;const webCache=new Map();
 /* web search goes through Claude: only the typed text is sent, never the photo */
 (async()=>{try{ai=await window.claude?.use?.('sample');if(ai){const l=await ai.limits();webOK=!!l?.webSearch;imgOK=!!l?.images}}catch(e){ai=null}})();
