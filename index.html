@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Japan photo atlas</title>
-<meta name="claude:search" content="A personal photo atlas of Japan: drop in your photos and each one is pinned on a map of Japan from its GPS data, with a timeline slider that replays the trip day by day and draws the route. A second view sorts the photos by colour and mood, such as sakura pink, neon night or blue hour, on a colour wheel. Photos are read in the browser and never uploaded. Like a travel map, photo journal or colour-sorted gallery. Photos without GPS can be placed by typing a place name, searching the web or asking Claude to recognise the photo. Handles thousands of photos and finds duplicates.">
+<meta name="claude:search" content="A personal photo atlas of Japan: drop in your photos and each one is pinned on a map of Japan from its GPS data, with a timeline slider that replays the trip day by day and draws the route. A second view sorts the photos by colour and mood, such as sakura pink, neon night or blue hour, on a colour wheel. Photos are read in the browser and never uploaded. Like a travel map, photo journal or colour-sorted gallery. Photos without GPS can be placed by typing a place name, searching the web or asking Claude to recognise the photo. Favourites can be published as a public read-only gallery.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+2:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -126,6 +126,20 @@ dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
 .dg figcaption{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .dg button{font-size:13px;min-height:40px;padding:0 10px}
 #map text.n{pointer-events:none}
+body.pub .own{display:none!important}
+#fav[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#grid .star{position:absolute;top:4px;right:7px;color:#fff;font-size:17px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.8);font-weight:400}
+.xpanel{background:var(--sheet);border-top:1px solid var(--line)}
+.xgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 40px}
+@media(max-width:860px){.xgrid{grid-template-columns:minmax(0,1fr)}}
+.xpanel .lead{color:var(--mute);margin:0 0 10px}
+.xcount{font-weight:700;font-size:20px;margin:0}
+.xform{display:grid;gap:6px}
+.xform label{font-weight:700;font-size:15px}
+.xform input,.xform textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.xb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#xgo{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#xmsg{margin:4px 0 0;font-size:15px;color:var(--mute)}
 
 /* placing a photo */
 .placer{border:1px solid var(--ink);background:var(--sheet);border-radius:4px;padding:16px;display:grid;gap:10px}
@@ -161,13 +175,14 @@ footer p{max-width:76ch;margin:0}
 <header class="band">
   <div class="wrap">
     <div>
-      <h1>Japan photo atlas</h1>
-      <p>Your photos pinned where you took them, replayed day by day and sorted by colour and mood.</p>
+      <h1 id="ttl">Japan photo atlas</h1>
+      <p id="intro">Your photos pinned where you took them, replayed day by day and sorted by colour and mood.</p>
       <div id="status" role="status">Loading…</div>
     </div>
     <div class="acts">
-      <label class="btn solid" for="files">Add photos<input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple></label>
-      <button id="clear" type="button" hidden>Remove all</button>
+      <label class="btn solid own" for="files">Add photos<input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple></label>
+      <button id="exp" class="own" type="button" hidden>Publish favourites</button>
+      <button id="clear" class="own" type="button" hidden>Remove all</button>
     </div>
   </div>
 </header>
@@ -196,10 +211,11 @@ footer p{max-width:76ch;margin:0}
       <div class="vb">
         <button id="prev" type="button">Earlier</button>
         <button id="next" type="button">Later</button>
-        <button id="place" type="button">Set place</button>
-        <button id="del" type="button" hidden>Remove</button>
+        <button id="fav" class="own" type="button" aria-pressed="false">☆ Favourite</button>
+        <button id="place" class="own" type="button">Set place</button>
+        <button id="del" class="own" type="button" hidden>Remove</button>
       </div>
-      <div class="placer" id="placer" hidden>
+      <div class="placer own" id="placer" hidden>
         <label for="pq">Where was this taken?</label>
         <div class="pr"><input id="pq" type="text" autocomplete="off" spellcheck="false" placeholder="Type a place, like Fushimi Inari or Otaru"><button id="pcancel" type="button">Cancel</button></div>
         <button id="pguess" type="button" class="guess" hidden>Guess from the photo<small>sends this photo to Claude</small></button>
@@ -219,7 +235,7 @@ footer p{max-width:76ch;margin:0}
       <div class="wheel"><div class="ring"></div><svg id="wheel" viewBox="-100 -100 200 200" aria-label="Colour wheel of photos"></svg></div>
       <div>
         <div class="chips" id="chips"></div>
-        <div class="gtop"><span id="gcount"></span><span class="gb"><button id="dups" type="button" hidden>Duplicates</button><button id="order" type="button">Order: by colour</button></span></div>
+        <div class="gtop"><span id="gcount"></span><span class="gb"><button id="dups" class="own" type="button" hidden>Duplicates</button><button id="order" type="button">Order: by colour</button></span></div>
         <div id="dpanel" hidden></div>
         <div id="grid"></div>
         <button id="more" type="button" hidden>Show more</button>
@@ -228,7 +244,22 @@ footer p{max-width:76ch;margin:0}
   </div>
 </section>
 
-<footer class="band"><div class="wrap"><p>Photos are read in your browser and never uploaded. They're kept on this device only, resized to 1600 px, so they're still here next time you open the page. Repeat copies are skipped when you add them, and lookalikes can be reviewed under Duplicates. The location, date and camera details come from each photo's own data; a photo without GPS can be placed by typing the place name, pasting coordinates or clicking the map. Base map: Natural Earth.</p></div></footer>
+<section class="band own xpanel" id="xpanel" hidden aria-label="Publish favourites">
+  <div class="wrap xgrid">
+    <div>
+      <h2>Publish your favourites</h2>
+      <p class="lead">Star photos with <b>Favourite</b> (or press F), then export them here. The zip holds web-sized copies (1400 px, with the original camera data removed) plus each photo's place, date, camera settings and colours. Upload it in your chat with Claude to put it on your public site.</p>
+      <p class="xcount" id="xcount"></p>
+    </div>
+    <div class="xform">
+      <label for="xt">Site title</label><input id="xt" type="text" maxlength="80" value="Japan photo atlas">
+      <label for="xi">Introduction</label><textarea id="xi" rows="3" maxlength="400" placeholder="A line or two for visitors, like where and when you travelled">Photos from my travels in Japan, pinned where I took them.</textarea>
+      <div class="xb"><button id="xgo" type="button">Export zip</button><button id="xclose" type="button">Close</button></div>
+      <p id="xmsg" role="status"></p>
+    </div>
+  </div>
+</section>
+<footer class="band"><div class="wrap"><p id="foot">Photos are read in your browser and never uploaded. They're kept on this device only, resized to 1600 px, so they're still here next time you open the page. Repeat copies are skipped when you add them, and lookalikes can be reviewed under Duplicates. The location, date and camera details come from each photo's own data; a photo without GPS can be placed by typing the place name, pasting coordinates or clicking the map. Base map: Natural Earth.</p></div></footer>
 <div id="drop">Drop photos to add them</div>
 
 <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js"></script>
@@ -338,8 +369,9 @@ const SAMPLES=[
 ];
 
 /* ---------- state ---------- */
-let photos=[],sel=null,mood='all',order='hue',dayIdx=0,days=[],placing=false,playT=null,busy=false;
+let pub=null,photos=[],sel=null,mood='all',order='hue',dayIdx=0,days=[],placing=false,playT=null,busy=false;
 const st=(()=>{try{return localStorage}catch(e){return null}})();
+const inF=p=>mood==='all'||(mood==='fav'?!!p.fav:p.mood===mood);
 try{order=st?.getItem('jpa-order')||'hue'}catch(e){}
 
 /* IndexedDB, device-only: "photos" holds details + a small thumbnail, "full" holds the 1600 px image */
@@ -376,6 +408,7 @@ function toCanvas(src,max){const s=Math.min(1,max/Math.max(src.width,src.height)
 const blobOf=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
 async function decode(f){try{return await createImageBitmap(f)}catch(e){return await new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{ok(im);URL.revokeObjectURL(u)};im.onerror=()=>{no();URL.revokeObjectURL(u)};im.src=u})}}
 async function addFiles(list){
+  if(pub)return;
   if(busy)return setStatus('Still adding the last batch. Wait for it to finish, then add more.');
   const files=[...list].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
   if(!files.length)return;
@@ -431,7 +464,7 @@ const tile=ar=>{ar=Math.min(Math.max(ar||1.5,.5),2.4);return`flex:${ar.toFixed(3
 $('vimg').addEventListener('load',e=>{const p=cur(),im=e.target;if(p&&im.naturalWidth&&!p.ar){p.ar=im.naturalWidth/im.naturalHeight;shape(p.ar)}});
 /* full-size images load only when viewed; a few stay cached */
 const fullCache=new Map();
-async function fullUrl(p){if(p.sample)return p.url;if(fullCache.has(p.id))return fullCache.get(p.id);
+async function fullUrl(p){if(p.sample)return p.url;if(p.full)return p.full;if(fullCache.has(p.id))return fullCache.get(p.id);
   const r=await getFull(p.id);if(!r?.blob)return p.turl;const u=URL.createObjectURL(r.blob);fullCache.set(p.id,u);
   if(fullCache.size>8){const [k,v]=fullCache.entries().next().value;URL.revokeObjectURL(v);fullCache.delete(k)}return u}
 
@@ -455,7 +488,7 @@ function drawPins(){
   const rt=$('route');rt.setAttribute('points',loc.filter(p=>p.time!=null&&p.time<=endT).map(p=>X(p.lon).toFixed(1)+','+Y(p.lat).toFixed(1)).join(' '));
   rt.style.strokeWidth=2.5*s;rt.style.strokeDasharray=`${6*s} ${5*s}`;
   const cell=30*s,x0=vb.x-cell,x1=vb.x+vb.w+cell,y0=vb.y-cell,y1=vb.y+vb.h+cell,B=new Map();let me=null;
-  for(const p of loc){if(mood!=='all'&&p.mood!==mood)continue;if(p.id===sel){me=p;continue}
+  for(const p of loc){if(!inF(p))continue;if(p.id===sel){me=p;continue}
     const x=X(p.lon),y=Y(p.lat);if(x<x0||x>x1||y<y0||y>y1)continue;
     const k=Math.floor(x/cell)+','+Math.floor(y/cell);let b=B.get(k);if(!b)B.set(k,b={sx:0,sy:0,ps:[],early:0});
     b.sx+=x;b.sy+=y;b.ps.push(p);if(!(p.time!=null&&p.time>endT))b.early++}
@@ -533,14 +566,14 @@ function showViewer(){
     ['Mood',`<span class="mood"><span class="dot" style="background:${m.c}"></span>${esc(m.n)}</span>`,1],
     p.cam&&['Camera',p.cam],p.lens&&['Lens',p.lens],set&&['Settings',set],
     p.lat!=null&&['Position',p.lat.toFixed(4)+'°N, '+p.lon.toFixed(4)+'°E'],
-    !p.sample&&['File',p.name]].filter(Boolean);
+    !p.sample&&p.name&&['File',p.name]].filter(Boolean);
   $('vmeta').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[2]?r[1]:esc(r[1])}</dd>`).join('');
   $('prev').disabled=i<=0;$('next').disabled=i>=list.length-1;
-  $('place').textContent=p.lat!=null?'Change place':'Set place';$('del').hidden=!!p.sample;
+  $('place').textContent=p.lat!=null?'Change place':'Set place';$('fav').hidden=!!p.sample;$('fav').setAttribute('aria-pressed',String(!!p.fav));$('fav').textContent=p.fav?'★ Favourite':'☆ Favourite';$('del').hidden=!!p.sample;
 }
 const stepSel=d=>{const l=byTime(),i=l.findIndex(p=>p.id===sel);const n=l[i+d];if(n)select(n.id)};
 $('prev').onclick=()=>stepSel(-1);$('next').onclick=()=>stepSel(1);
-addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowLeft')stepSel(-1);if(e.key==='ArrowRight')stepSel(1);if(e.key==='Escape'&&placing)closePlacer()});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if((e.key==='f'||e.key==='F')&&!pub&&!e.metaKey&&!e.ctrlKey)toggleFav();if(e.key==='ArrowLeft')stepSel(-1);if(e.key==='ArrowRight')stepSel(1);if(e.key==='Escape'&&placing)closePlacer()});
 /* placing a photo: type a place, paste coordinates, or click the map */
 function sameDay(ph){if(ph?.time==null)return[];const k=dkey(ph.time);return photos.filter(p=>p!==ph&&p.lat==null&&p.time!=null&&dkey(p.time)===k)}
 function openPlacer(){const ph=cur();if(!ph)return;placing=true;svg.classList.add('placing');$('tip').textContent='Click the map where this photo was taken (Esc to cancel)';
@@ -629,7 +662,7 @@ $('clear').onclick=async()=>{if(!clearArm){clearArm=1;$('clear').textContent='Ta
 
 /* ---------- colour wheel + grid ---------- */
 function drawWheel(){
-  const big=photos.length>600,on=p=>mood==='all'||p.mood===mood;
+  const big=photos.length>600,on=inF;
   const dots=photos.map(p=>{const a=(p.h-90)*Math.PI/180,r=p.c<0.04?6:22+48*Math.min(1,p.c*2.2);
     return`<circle class="d${on(p)?'':' off'}" data-id="${esc(p.id)}" cx="${(Math.cos(a)*r).toFixed(1)}" cy="${(Math.sin(a)*r).toFixed(1)}" r="${big?2.6:5.5}" fill="${esc(p.sw)}"><title>${esc(label(p))} · ${esc(MOOD[p.mood].n)}</title></circle>`}).join('');
   $('wheel').innerHTML=`<circle class="g" r="22"/><circle class="g" r="46"/><text x="0" y="2.2" text-anchor="middle">muted</text>${dots}`;
@@ -637,18 +670,20 @@ function drawWheel(){
 $('wheel').addEventListener('click',e=>{const t=e.target.closest('.d');if(t)select(t.dataset.id,true)});
 function drawChips(){
   const n={};for(const p of photos)n[p.mood]=(n[p.mood]||0)+1;
+  const nfav=pub?0:photos.filter(p=>p.fav).length;
   $('chips').innerHTML=`<button type="button" data-m="all" aria-pressed="${mood==='all'}">All <b>${nf(photos.length)}</b></button>`+
+   (nfav?`<button type="button" data-m="fav" aria-pressed="${mood==='fav'}">★ Favourites <b>${nf(nfav)}</b></button>`:'')+
    MOODS.filter(m=>n[m.k]).map(m=>`<button type="button" data-m="${m.k}" aria-pressed="${mood===m.k}"><span class="dot" style="background:${m.c}"></span>${m.n} <b>${nf(n[m.k])}</b></button>`).join('');
 }
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mood=b.dataset.m;drawChips();drawGrid();drawWheel();markSel();drawPins()});
-function gridList(){const l=photos.filter(p=>mood==='all'||p.mood===mood);
+function gridList(){const l=photos.filter(inF);
   return order==='hue'?l.sort((a,b)=>(a.c<0.06)-(b.c<0.06)||a.h-b.h||a.l-b.l):l.sort((a,b)=>(a.time??9e15)-(b.time??9e15))}
 /* the grid shows 150 tiles at a time and adds more as you scroll */
 const PAGE=150;let gl=[],shown=0;
-const tileHtml=p=>`<button type="button" data-id="${esc(p.id)}" class="${p.id===sel?'sel':''}" style="${tile(p.ar)}" aria-label="${esc(label(p))}"><img src="${esc(p.turl||p.url)}" alt="" loading="lazy" decoding="async"><i style="background:${esc(p.sw)}"></i></button>`;
+const tileHtml=p=>`<button type="button" data-id="${esc(p.id)}" class="${p.id===sel?'sel':''}" style="${tile(p.ar)}" aria-label="${esc(label(p))}"><img src="${esc(p.turl||p.url)}" alt="" loading="lazy" decoding="async"><i style="background:${esc(p.sw)}"></i>${p.fav&&!pub?'<b class="star" aria-hidden="true">★</b>':''}</button>`;
 function drawGrid(){
   gl=gridList();shown=Math.min(Math.max(shown,PAGE),gl.length);$('order').textContent='Order: '+(order==='hue'?'by colour':'by time');
-  $('gcount').textContent=`${nf(gl.length)} photo${gl.length===1?'':'s'}`+(mood==='all'?'':' · '+MOOD[mood].n);
+  $('gcount').textContent=`${nf(gl.length)} photo${gl.length===1?'':'s'}`+(mood==='all'?'':' · '+(mood==='fav'?'Favourites':MOOD[mood].n));
   $('grid').innerHTML=gl.length?gl.slice(0,shown).map(tileHtml).join(''):'<p class="empty">No photos in this mood.</p>';moreBtn();
 }
 function more(){if(shown>=gl.length)return;$('grid').insertAdjacentHTML('beforeend',gl.slice(shown,shown+PAGE).map(tileHtml).join(''));shown=Math.min(shown+PAGE,gl.length);moreBtn()}
@@ -685,9 +720,45 @@ $('dpanel').addEventListener('click',async e=>{const b=e.target.closest('button'
   const g=groups[+b.dataset.g],keep=g?.[+b.dataset.i];if(!keep)return;const ids=g.filter(p=>p!==keep).map(p=>p.id);
   await removeIds(ids);setStatus(`Kept ${keep.name}, removed ${nf(ids.length)}`)});
 
+/* ---------- favourites + publishing ---------- */
+function favUI(){if(pub)return;const n=photos.filter(p=>p.fav&&!p.sample).length;$('exp').hidden=!n;$('exp').textContent=`Publish ${nf(n)} favourite${n===1?'':'s'}`;
+  $('xcount').textContent=`${nf(n)} favourite${n===1?'':'s'} ready to publish`}
+function toggleFav(){const p=cur();if(!p||p.sample)return;p.fav=!p.fav;save(p);
+  const b=$('grid').querySelector(`[data-id="${CSS.escape(p.id)}"]`);if(b){b.querySelector('.star')?.remove();if(p.fav)b.insertAdjacentHTML('beforeend','<b class="star" aria-hidden="true">★</b>')}
+  showViewer();drawChips();favUI();if(mood==='fav'){drawGrid();drawPins();drawWheel();markSel()}}
+$('fav').onclick=toggleFav;
+try{$('xt').value=st?.getItem('jpa-title')||$('xt').value;$('xi').value=st?.getItem('jpa-intro')??$('xi').value}catch(e){}
+$('xt').addEventListener('input',()=>{try{st?.setItem('jpa-title',$('xt').value)}catch(e){}});
+$('xi').addEventListener('input',()=>{try{st?.setItem('jpa-intro',$('xi').value)}catch(e){}});
+$('exp').onclick=()=>{$('xpanel').hidden=!$('xpanel').hidden;if(!$('xpanel').hidden)$('xpanel').scrollIntoView({block:'nearest'})};
+$('xclose').onclick=()=>{$('xpanel').hidden=true};
+const loadZip=()=>window.JSZip?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+const KEEP=['id','where','lat','lon','time','timeGuess','cam','lens','f','exp','iso','fl','ar','h','l','c','spark','pal','sw','mood'];
+let exporting=false;
+$('xgo').onclick=async()=>{
+  if(exporting)return;const msg=t=>{$('xmsg').textContent=t};
+  const dl=await window.claude?.use?.('downloads');if(!dl)return msg('Export works in the atlas on claude.ai, where your photos are stored.');
+  const favs=byTime().filter(p=>p.fav&&!p.sample);if(!favs.length)return msg('Star some photos first.');
+  exporting=true;$('xgo').disabled=true;
+  try{
+    await loadZip();const zip=new JSZip(),g=zip.folder('gallery'),out=[];
+    for(let i=0;i<favs.length;i++){const p=favs[i];msg(`Preparing ${nf(i+1)} of ${nf(favs.length)}…`);
+      let full=(await getFull(p.id))?.blob;
+      if(full){const b=await createImageBitmap(full),c=toCanvas(b,1400);b.close?.();full=await blobOf(c,.82)}
+      g.file(`full/${p.id}.jpg`,full||p.thumb);g.file(`thumb/${p.id}.jpg`,p.thumb);
+      const o={};for(const k of KEEP)if(p[k]!=null&&p[k]!=='')o[k]=p[k];o.place=pname(p);out.push(o)}
+    g.file('photos.json',JSON.stringify({title:$('xt').value.trim()||'Japan photo atlas',intro:$('xi').value.trim(),exported:Date.now(),photos:out}));
+    msg('Packing the zip…');const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
+    msg(`Zip ready (${(blob.size/1e6).toFixed(0)} MB). Confirm the download…`);
+    await dl.save({filename:'japan-atlas-gallery.zip',data:blob});
+    msg(`Saved japan-atlas-gallery.zip (${(blob.size/1e6).toFixed(0)} MB, ${nf(favs.length)} photos). Now upload it in your chat with Claude.`);
+  }catch(e){msg(e?.code==='declined'?'Download cancelled. Press Export zip to try again.':e?.code==='rate_limited'?'A download prompt is already open. Wait a moment, then try again.':'The export didn\u2019t work: '+(e?.message||e))}
+  finally{exporting=false;$('xgo').disabled=false}
+};
 function refresh(refit){
   tl=null;
-  if(mood!=='all'&&!photos.some(p=>p.mood===mood))mood='all';
+  if(mood!=='all'&&!photos.some(inF))mood='all';
+  favUI();
   if(!cur())sel=byTime()[0]?.id||null;
   $('clear').hidden=!photos.some(p=>!p.sample);
   buildDays();drawChips();drawGrid();drawWheel();markSel();showViewer();if(!busy)findGroups();if(refit)fit();else drawPins();
@@ -705,6 +776,19 @@ async function upgrade(p){
     p.ar=p.ar||c.width/c.height;p.dh=dhash(c);p.thumb=await blobOf(c,.8);const full=p.blob;delete p.blob;await save(p,full)}catch(e){}
 }
 (async()=>{
+  /* published site: a gallery folder next to this page holds the photos everyone sees */
+  try{const r=await fetch('gallery/photos.json',{cache:'no-cache'});if(r.ok)pub=await r.json()}catch(e){}
+  if(pub&&Array.isArray(pub.photos)){
+    document.body.classList.add('pub');
+    if(pub.title){$('ttl').textContent=pub.title;document.title=pub.title}
+    $('intro').textContent=pub.intro||'';
+    photos=pub.photos.filter(p=>/^[a-z0-9]+$/i.test(p.id)&&Number.isFinite(p.h)).map(p=>({...p,fav:false,turl:'gallery/thumb/'+p.id+'.jpg',full:'gallery/full/'+p.id+'.jpg'}));
+    const places=new Set(photos.filter(p=>p.lat!=null).map(pname)).size,ts=photos.map(p=>p.time).filter(Number.isFinite);
+    const range=ts.length?[Math.min(...ts),Math.max(...ts)].map(t=>new Date(t).toLocaleDateString(undefined,{month:'short',year:'numeric'})):[];
+    setStatus(`${nf(photos.length)} photos · ${nf(places)} places`+(range.length?' · '+(range[0]===range[1]?range[0]:range.join(' – ')):''));
+    $('foot').textContent='All photos by the author. Base map: Natural Earth.';
+    refresh(true);return;
+  }else pub=null;
   const saved=await tx(['photos'],'readonly',s=>s.getAll())||[];
   if(saved.length){
     const old=saved.filter(p=>p.blob);
@@ -716,5 +800,6 @@ async function upgrade(p){
 })();
 }
 </script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

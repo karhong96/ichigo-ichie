@@ -11,6 +11,14 @@ A single-page web app for Japan travel photos:
 
 Photos are read in the browser and never uploaded. They're stored in the browser's IndexedDB, at a maximum of 1600 px, on that device only. Keep your original files as the real backup.
 
+## Publishing your favourites
+
+1. In the atlas on claude.ai, star photos with **Favourite** (or press F).
+2. Click **Publish favourites**, set the site title and introduction, and click **Export zip**.
+3. Unzip it into this repository so the `gallery/` folder sits next to `index.html`, then commit and push.
+
+When `gallery/photos.json` is present, the page opens as a read-only public gallery of those photos. The exported copies are 1400 px and carry no camera metadata; place, date, camera settings and colours come from `photos.json`.
+
 ## Running it
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages).
