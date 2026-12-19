@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ichigo Ichie (一期一会)</title>
+<title>Scenery of Japan</title>
 <meta name="description" content="Japan, one moment at a time. Photos from my travels, pinned where I took them.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Ichigo Ichie (一期一会)">
+<meta property="og:title" content="Scenery of Japan">
 <meta property="og:description" content="Japan, one moment at a time. Photos from my travels, pinned where I took them.">
 <meta property="og:url" content="https://karhong96.github.io/ichigo-ichie/">
 <meta property="og:image" content="https://karhong96.github.io/ichigo-ichie/gallery/cover.jpg">
@@ -52,11 +52,11 @@ body.cov h1{font-size:clamp(48px,9vw,128px);text-shadow:0 2px 24px rgba(0,0,0,.3
 body.cov header p{color:rgba(255,255,255,.86);font-size:clamp(17px,1.6vw,20px)}
 body.cov #status{color:rgba(255,255,255,.72)}
 body.cov #ccap{display:block;position:absolute;top:clamp(16px,2.5vw,28px);left:max(5vw,16px);margin:0;font-size:13px;color:rgba(255,255,255,.8);text-shadow:0 1px 6px rgba(0,0,0,.6);max-width:55vw}
-/* 一期一会 set top to bottom down the right of the cover, like a poster or a book spine */
+/* 日本の風景 set top to bottom down the right of the cover, like a poster or a book spine */
 .kanji{display:none}
-body.cov.kj .kanji{display:block;position:absolute;top:clamp(20px,3.5vw,52px);right:max(5vw,16px);margin:0;writing-mode:vertical-rl;text-orientation:upright;font:800 clamp(52px,8.5vw,132px)/1 var(--font);letter-spacing:.06em;color:#fff;text-shadow:0 2px 28px rgba(0,0,0,.45),0 0 2px rgba(0,0,0,.25);pointer-events:none;user-select:none}
+body.cov.kj .kanji{display:block;position:absolute;top:clamp(20px,3.5vw,52px);right:max(5vw,16px);margin:0;writing-mode:vertical-rl;text-orientation:upright;font:800 clamp(46px,7.4vw,116px)/1 var(--font);letter-spacing:.06em;color:#fff;text-shadow:0 2px 28px rgba(0,0,0,.45),0 0 2px rgba(0,0,0,.25);pointer-events:none;user-select:none}
 .kanji span{display:inline-block;animation:kj .9s cubic-bezier(.2,.7,.2,1) both}
-.kanji span:nth-child(2){animation-delay:.18s}.kanji span:nth-child(3){animation-delay:.36s}.kanji span:nth-child(4){animation-delay:.54s}
+.kanji span:nth-child(2){animation-delay:.18s}.kanji span:nth-child(3){animation-delay:.36s}.kanji span:nth-child(4){animation-delay:.54s}.kanji span:nth-child(5){animation-delay:.72s}
 @keyframes kj{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.kanji span{animation:none}}
 body.cov.kj header.band::before{background:linear-gradient(to top,rgba(10,13,15,.82) 0%,rgba(10,13,15,.35) 38%,rgba(10,13,15,0) 62%),linear-gradient(to bottom,rgba(10,13,15,.35),rgba(10,13,15,0) 22%),linear-gradient(to left,rgba(10,13,15,.32),rgba(10,13,15,0) 30%)}
@@ -276,10 +276,10 @@ html:has(#lb[open]){overflow:hidden}
 </head>
 <body>
 <header class="band">
-  <img id="cover" alt="" fetchpriority="high"><p id="ccap"></p><p class="kanji" lang="ja" aria-hidden="true"><span>一</span><span>期</span><span>一</span><span>会</span></p>
+  <img id="cover" alt="" fetchpriority="high"><p id="ccap"></p><p class="kanji" lang="ja" aria-hidden="true"><span>日</span><span>本</span><span>の</span><span>風</span><span>景</span></p>
   <div class="wrap">
     <div>
-      <h1 id="ttl">Ichigo Ichie <span lang="ja" class="sr">(一期一会)</span></h1>
+      <h1 id="ttl">Scenery of Japan</h1>
       <p id="intro">Your photos pinned where you took them, replayed day by day and sorted by colour and mood.</p>
       <div id="status" role="status">Loading…</div>
     </div>
@@ -371,7 +371,7 @@ html:has(#lb[open]){overflow:hidden}
       <p class="note" id="xcover"></p>
     </div>
     <div class="xform">
-      <label for="xt">Site title</label><input id="xt" type="text" maxlength="80" value="Ichigo Ichie">
+      <label for="xt">Site title</label><input id="xt" type="text" maxlength="80" value="Scenery of Japan">
       <label for="xi">Introduction</label><textarea id="xi" rows="3" maxlength="400" placeholder="A line or two for visitors, like where and when you travelled">Japan, one moment at a time. Photos from my travels, pinned where I took them.</textarea>
       <div class="xb"><button id="xgo" type="button">Export zip</button><button id="xclose" type="button">Close</button></div>
       <p id="xmsg" role="status"></p>
@@ -1003,7 +1003,7 @@ let coverId=null;try{coverId=st?.getItem('jpa-cover')||null}catch(e){}
 function coverPick(){const c=photos.find(p=>p.id===coverId);if(c)return c;
   if(!pub)return null;const l=byTime();return l.find(p=>(p.ar||1.5)>=1.3)||l[0]||null}
 let coverShown=null;
-async function drawCover(){const c=coverPick();document.body.classList.toggle('cov',!!c);document.body.classList.toggle('kj',/^Ichigo Ichie\b/.test($('ttl').textContent.trim()));const im=$('cover');
+async function drawCover(){const c=coverPick();document.body.classList.toggle('cov',!!c);document.body.classList.toggle('kj',/^Scenery of Japan\b/.test($('ttl').textContent.trim()));const im=$('cover');
   if(!c){coverShown=null;im.removeAttribute('src');return}
   $('ccap').textContent=[label(c),c.time!=null&&!c.timeGuess?new Date(c.time).toLocaleDateString(undefined,{month:'long',year:'numeric'}):''].filter(Boolean).join(', ');
   if(coverShown===c.id)return;coverShown=c.id;im.classList.remove('ok');const u=c.sample?c.url:await fullUrl(c);if(coverShown===c.id&&u)im.src=u}
@@ -1037,7 +1037,7 @@ $('xgo').onclick=async()=>{
         b.close?.()}
       g.file(`full/${p.id}.jpg`,full||p.thumb);if(mid)g.file(`mid/${p.id}.jpg`,mid);g.file(`thumb/${p.id}.jpg`,p.thumb);
       const o={};for(const k of KEEP)if(p[k]!=null&&p[k]!=='')o[k]=p[k];o.place=pname(p);out.push(o)}
-    g.file('photos.json',JSON.stringify({title:$('xt').value.trim()||'Ichigo Ichie',intro:$('xi').value.trim(),exported:Date.now(),cover:cov.id,sizes:['thumb','mid','full'],notes:Object.fromEntries(chapters(favs).map(c=>[c.key,notes[noteKey(c)]]).filter(x=>x[1])),photos:out}));
+    g.file('photos.json',JSON.stringify({title:$('xt').value.trim()||'Scenery of Japan',intro:$('xi').value.trim(),exported:Date.now(),cover:cov.id,sizes:['thumb','mid','full'],notes:Object.fromEntries(chapters(favs).map(c=>[c.key,notes[noteKey(c)]]).filter(x=>x[1])),photos:out}));
     msg('Packing the zip…');const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
     msg(`Zip ready (${(blob.size/1e6).toFixed(0)} MB). Confirm the download…`);
     await dl.save({filename:'japan-atlas-gallery.zip',data:blob});
@@ -1071,7 +1071,7 @@ async function upgrade(p){
   try{const r=await fetch('gallery/photos.json',{cache:'no-cache'});if(r.ok)pub=await r.json()}catch(e){}
   if(pub&&Array.isArray(pub.photos)){
     document.body.classList.add('pub');
-    if(pub.title&&pub.title.trim()!=='Ichigo Ichie'){$('ttl').textContent=pub.title;document.title=pub.title}
+    if(pub.title&&pub.title.trim()!=='Scenery of Japan'){$('ttl').textContent=pub.title;document.title=pub.title}
     $('intro').textContent=pub.intro||'';
     const mids=Array.isArray(pub.sizes)&&pub.sizes.includes('mid');
     photos=pub.photos.filter(p=>/^[a-z0-9]+$/i.test(p.id)&&Number.isFinite(p.h)).map(p=>({...p,fav:false,turl:'gallery/thumb/'+p.id+'.jpg',murl:mids?'gallery/mid/'+p.id+'.jpg':null,full:'gallery/full/'+p.id+'.jpg'}));
