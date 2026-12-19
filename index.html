@@ -54,6 +54,36 @@ body.cov #ccap{display:block;position:absolute;top:clamp(16px,2.5vw,28px);right:
 body.cov header .btn:not(.solid),body.cov header button{background:rgba(16,20,22,.55);color:#fff;border-color:rgba(255,255,255,.35)}
 body.cov header .solid{background:#fff;color:#101416;border-color:#fff}
 body.cov header :focus-visible,body.cov header .btn:focus-within{outline-color:#fff}
+/* chapters: the trip told place by place, in the order it happened */
+.chap{border-top:1px solid var(--line)}
+body.pub .chap{border-top:0}
+.chap .lead{color:var(--mute);margin:0;max-width:62ch}
+#chlist{display:grid;gap:clamp(56px,8vw,112px);margin-top:clamp(28px,4vw,56px)}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:clamp(18px,3.5vw,56px);align-items:start}
+@media(min-width:861px){.cht{position:sticky;top:28px}}
+@media(max-width:860px){.ch{grid-template-columns:minmax(0,1fr)}}
+.chs{font:15px/1 var(--dot);color:var(--stamp);letter-spacing:.08em;white-space:pre}
+.cht h3{font-size:clamp(32px,4.2vw,54px);line-height:1;margin:12px 0 10px;font-weight:800;letter-spacing:-.035em}
+.chm{color:var(--mute);margin:0;font-size:15px}
+.chn{margin:16px 0 0;font-size:17px;line-height:1.6;max-width:40ch;white-space:pre-line}
+textarea.chn,.capin{display:block;width:100%;max-width:none;font:inherit;font-size:16px;line-height:1.5;padding:10px 12px;border:1px dashed var(--line);border-radius:6px;background:transparent;color:var(--ink);resize:vertical;min-height:44px}
+textarea.chn:focus,.capin:focus{border-style:solid;border-color:var(--ink);outline:none}
+.ch figure{margin:0}
+.chlead{display:block;width:100%;padding:0;border:0;border-radius:2px;background:var(--sheet) center/cover;box-shadow:var(--print-shadow),0 14px 32px -18px rgba(30,42,47,.4);cursor:zoom-in;min-height:0;overflow:hidden;max-height:78vh}
+.chlead img,.chr img{width:100%;height:100%;object-fit:cover;display:block}
+.ch figcaption{color:var(--mute);font-size:15px;margin-top:12px;max-width:60ch}
+.chr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;--rh:clamp(96px,13vw,170px)}
+.chr::after{content:"";flex:100 1 0}
+.chr button{padding:0;border:0;border-radius:1px;min-height:0;overflow:hidden;cursor:zoom-in;background:var(--sheet)}
+@media(max-width:600px){.chr button:nth-child(n+4){display:none}.chr{--rh:96px}}
+.chall{margin-top:12px;font-size:14px;min-height:40px}
+#chmore{margin:40px auto 0;display:flex}
+.vcap{margin:0;font-size:17px;line-height:1.6;white-space:pre-line}
+.mapsec{display:none}
+body.pub .mapsec{display:block;margin:0 0 20px}
+#lbcap{margin:8px 0 0;max-width:62ch;font-size:16px;line-height:1.55;color:#e9ece8;white-space:pre-line}
+#lb .capin{color:#e9ece8;border-color:rgba(255,255,255,.25);margin-top:8px;min-width:min(60ch,80vw)}
+#lb .capin:focus{border-color:#e9ece8}
 #setcover[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 @media(prefers-reduced-motion:reduce){body.cov #cover{transition:none}}
 header .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
@@ -253,6 +283,7 @@ html:has(#lb[open]){overflow:hidden}
 </header>
 
 <section class="band" aria-label="Map and photo">
+  <div class="wrap"><h2 class="mapsec">Where each photo was taken</h2></div>
   <div class="wrap main">
     <div>
       <div class="mapbox">
@@ -272,6 +303,8 @@ html:has(#lb[open]){overflow:hidden}
     <div class="viewer" id="viewer">
       <div class="shot" id="shot"><img id="vimg" alt=""><span class="tag" id="vtag" hidden>Sample</span><span class="stamp" id="vstamp" aria-hidden="true" hidden></span><button class="vopen" id="vopen" type="button" aria-label="View this photo full screen"></button></div>
       <div class="vh"><h3 id="vplace"></h3><span id="vpos"></span></div>
+      <p class="vcap" id="vcapt" hidden></p>
+      <textarea class="capin own" id="vcap" rows="2" maxlength="280" aria-label="Caption" placeholder="Write a caption (optional, shown on your site)" hidden></textarea>
       <div class="pal" id="vpal" aria-label="Colour palette"></div>
       <dl id="vmeta"></dl>
       <div class="vb">
@@ -311,6 +344,15 @@ html:has(#lb[open]){overflow:hidden}
   </div>
 </section>
 
+<section class="band chap" id="chapters" aria-labelledby="chh" hidden>
+  <div class="wrap">
+    <h2 id="chh">The trip</h2>
+    <p class="lead" id="chl"></p>
+    <div id="chlist"></div>
+    <button id="chmore" type="button" hidden>Show more chapters</button>
+  </div>
+</section>
+
 <section class="band own xpanel" id="xpanel" hidden aria-label="Publish favourites">
   <div class="wrap xgrid">
     <div>
@@ -334,7 +376,7 @@ html:has(#lb[open]){overflow:hidden}
   <div class="lbs" id="lbs"><figure class="lbf" id="lbf"><img id="lbimg" alt=""><span class="stamp" id="lbstamp" aria-hidden="true" hidden></span></figure>
     <button class="lbnav" id="lbp" type="button" aria-label="Previous photo">‹</button><button class="lbnav" id="lbq" type="button" aria-label="Next photo">›</button></div>
   <div class="lbc">
-    <div><h2 id="lbt"></h2><p class="lbm" id="lbm"></p></div>
+    <div><h2 id="lbt"></h2><p class="lbm" id="lbm"></p><p id="lbcap" hidden></p><textarea class="capin own" id="lbcapin" rows="2" maxlength="280" aria-label="Caption" placeholder="Write a caption (optional)" hidden></textarea></div>
     <div class="lba"><a id="lbmap" target="_blank" rel="noopener">Open in Google Maps</a><button id="lbcopy" type="button" hidden>Copy link</button><button id="lbfav" class="own" type="button" aria-pressed="false">☆ Favourite</button></div>
   </div>
 </dialog>
@@ -673,7 +715,7 @@ function showViewer(){
     !p.sample&&p.name&&['File',p.name]].filter(Boolean);
   $('vmeta').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[2]?r[1]:esc(r[1])}</dd>`).join('');
   $('prev').disabled=i<=0;$('next').disabled=i>=list.length-1;
-  $('place').textContent=p.lat!=null?'Change place':'Set place';$('fav').hidden=!!p.sample;$('fav').setAttribute('aria-pressed',String(!!p.fav));$('fav').textContent=p.fav?'★ Favourite':'☆ Favourite';$('del').hidden=!!p.sample;coverUI();
+  $('place').textContent=p.lat!=null?'Change place':'Set place';$('fav').hidden=!!p.sample;$('fav').setAttribute('aria-pressed',String(!!p.fav));$('fav').textContent=p.fav?'★ Favourite':'☆ Favourite';$('del').hidden=!!p.sample;coverUI();capUI(p,'vcapt','vcap');
   if(lb.open)drawLb();
 }
 const stepSel=d=>{const l=byTime(),i=l.findIndex(p=>p.id===sel);const n=l[i+d];if(n)select(n.id)};
@@ -819,6 +861,7 @@ function drawLb(){const p=cur();if(!p)return lb.close();const i=lbL.indexOf(p.id
   const m=MOOD[p.mood],set=[p.f&&'f/'+(+p.f).toFixed(1).replace(/\.0$/,''),p.exp&&fmtExp(p.exp),p.iso&&'ISO '+p.iso,flOf(p)&&flOf(p)+' mm'].filter(Boolean).join(', ');
   $('lbm').innerHTML=[p.time!=null&&!p.timeGuess&&esc(fmtTime(p.time)),p.cam&&esc(p.cam),set&&esc(set),m&&`<span><span class="dot" style="background:${m.c}"></span>${esc(m.n)}</span>`].filter(Boolean).map(x=>x.startsWith('<span')?x:`<span>${x}</span>`).join('');
   const a=$('lbmap');a.hidden=p.lat==null;if(p.lat!=null)a.href=`https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
+  capUI(p,'lbcap','lbcapin');
   $('lbcopy').hidden=!pub||!navigator.clipboard;
   const fv=$('lbfav');fv.hidden=!!p.sample;fv.setAttribute('aria-pressed',String(!!p.fav));fv.textContent=p.fav?'★ Favourite':'☆ Favourite';
   $('lbp').disabled=i<=0;$('lbq').disabled=i<0||i>=lbL.length-1;
@@ -875,8 +918,77 @@ function favUI(){if(pub)return;const n=photos.filter(p=>p.fav&&!p.sample).length
   $('xcount').textContent=`${nf(n)} favourite${n===1?'':'s'} ready to publish`}
 function toggleFav(){const p=cur();if(!p||p.sample)return;p.fav=!p.fav;save(p);
   const b=$('grid').querySelector(`[data-id="${CSS.escape(p.id)}"]`);if(b){b.querySelector('.star')?.remove();if(p.fav)b.insertAdjacentHTML('beforeend','<b class="star" aria-hidden="true">★</b>')}
-  showViewer();drawChips();favUI();if(mood==='fav'){drawGrid();drawPins();drawWheel();markSel()}}
+  showViewer();drawChips();favUI();chLater();if(mood==='fav'){drawGrid();drawPins();drawWheel();markSel()}}
 $('fav').onclick=toggleFav;
+/* captions: a line in the photographer's own words, saved with the photo */
+function capUI(p,tid,iid){const t=$(tid),i=$(iid);t.textContent=p.cap||'';t.hidden=!pub||!p.cap;
+  i.hidden=!!pub||!!p.sample;if(document.activeElement!==i)i.value=p.cap||''}
+let capT=0;
+for(const id of['vcap','lbcapin'])$(id).addEventListener('input',e=>{if(!e.isTrusted)return;const p=cur();if(!p||p.sample)return;
+  p.cap=e.target.value.trim()||undefined;if(!p.cap)delete p.cap;const o=id==='vcap'?'lbcapin':'vcap';$(o).value=e.target.value;
+  clearTimeout(capT);capT=setTimeout(()=>{save(p);drawChapters()},500)});
+
+/* ---------- chapters ---------- */
+const CITIES=PLACES.filter(q=>!q[3]);
+function cityOf(p){let b=null,bd=1e9;for(const q of CITIES){const d=km(p.lat,p.lon,q[1],q[2]);if(d<bd){bd=d;b=q}}return bd<150?b[0]:'Off the beaten map'}
+const DAY=864e5;
+function chapters(list){
+  const ps=list.filter(p=>p.lat!=null).sort((a,b)=>(a.time??9e15)-(b.time??9e15)),runs=[];
+  for(const p of ps){const c=cityOf(p),r=runs[runs.length-1];
+    if(r&&r.city===c&&(p.time==null||r.end==null||p.time-r.end<3*DAY)){r.ps.push(p);if(p.time!=null)r.end=p.time}
+    else runs.push({city:c,ps:[p],start:p.time,end:p.time})}
+  /* a stop of one or two photos joins the stay it sits next to */
+  for(let i=0;i<runs.length;i++){const r=runs[i];if(r.ps.length>2||runs.length===1)continue;
+    const pv=runs[i-1],nx=runs[i+1],near=(a,b)=>a!=null&&b!=null&&Math.abs(b-a)<1.5*DAY;
+    if(pv&&near(pv.end,r.start)){pv.ps.push(...r.ps);pv.end=r.end??pv.end;runs.splice(i--,1)}
+    else if(nx&&near(r.end,nx.start)){nx.ps.unshift(...r.ps);nx.start=r.start??nx.start;runs.splice(i--,1)}}
+  const seen={};
+  return runs.map(r=>{const n=seen[r.city]=(seen[r.city]||0)+1,ts=r.ps.map(p=>p.time).filter(t=>t!=null);
+    const cs=[...new Set(r.ps.map(cityOf))],nm=cs.length>2?cs.slice(0,2).join(', ')+' and more':cs.join(' and ');
+    return{...r,title:n>1&&cs.length===1?r.city+', again':nm,days:new Set(ts.map(dkey)).size,key:r.city+'|'+(ts.length?dkey(ts[0]):'undated'),d0:ts.length?dkey(ts[0]):null,d1:ts.length?dkey(ts[ts.length-1]):null}})
+}
+const ledDate=(t,yr)=>{const d=new Date(t);return(yr?"'"+String(d.getFullYear()).slice(2)+' ':'')+(d.getMonth()+1)+' '+d.getDate()};
+function chStamp(c){const ts=c.ps.map(p=>p.time).filter(t=>t!=null);if(!ts.length)return'';const a=ts[0],b=ts[ts.length-1];
+  if(c.d0===c.d1)return ledDate(a,1);const sy=new Date(a).getFullYear()===new Date(b).getFullYear();return ledDate(a,1)+' – '+ledDate(b,!sy)}
+let notes={};try{notes=JSON.parse(st?.getItem('jpa-notes')||'{}')||{}}catch(e){notes={}}
+/* a chapter keeps its note even when its first photo changes, as long as the place and dates still match */
+function noteKey(c){if(notes[c.key]!=null)return c.key;if(!c.d0)return c.key;
+  return Object.keys(notes).find(k=>{const [city,d]=k.split('|');return city===c.city&&d>=c.d0&&d<=c.d1})||c.key}
+const leadOf=c=>c.ps.find(p=>p.id===coverId)||c.ps.find(p=>p.cap&&(p.ar||1.5)>=1.2)||c.ps.filter(p=>(p.ar||1.5)>=1.2).sort((a,b)=>b.c-a.c)[0]||c.ps[0];
+let chs=[],chShown=0;const CHPAGE=8;
+const chSrc=()=>pub?photos:photos.some(p=>p.fav&&!p.sample)?photos.filter(p=>p.fav&&!p.sample):photos.every(p=>p.sample)?photos:[];
+function imgTag(p,big){const s=p.sample?p.url:big&&p.full?p.full:p.turl;
+  const ss=p.murl?(big&&p.full?` srcset="${esc(p.murl)} 800w, ${esc(p.full)} 1600w" sizes="(min-width:861px) 62vw, 100vw"`:` srcset="${esc(p.turl)} 400w, ${esc(p.murl)} 800w" sizes="(max-width:600px) 33vw, 200px"`):'';
+  return`<img src="${esc(big&&!pub&&!p.sample?p.turl:s)}"${ss} alt="${esc(label(p))}" loading="lazy" decoding="async"${big&&!pub&&!p.sample?` data-full="${esc(p.id)}"`:''}>`}
+function chHtml(c,i){const lead=leadOf(c),rest=c.ps.filter(p=>p!==lead).slice(0,6),k=noteKey(c),note=notes[k]||'',ar=Math.min(Math.max(lead.ar||1.5,.8),2.2);
+  const n=c.ps.length,meta=`${nf(n)} photo${n===1?'':'s'}`+(c.days>1?` over ${nf(c.days)} days`:'');
+  return`<article class="ch" data-c="${i}"><div class="cht">${chStamp(c)?`<span class="chs" aria-hidden="true">${esc(chStamp(c))}</span>`:''}<h3>${esc(c.title)}</h3><p class="chm">${meta}</p>`+
+   (pub?(note?`<p class="chn">${esc(note)}</p>`:''):`<textarea class="chn" id="chn-${i}" data-k="${esc(k)}" rows="3" maxlength="600" aria-label="A few words about ${esc(c.title)}" placeholder="A few words about ${esc(c.title)} (optional)">${esc(note)}</textarea>`)+
+   `</div><div><figure><button type="button" class="chlead" data-id="${esc(lead.id)}" style="aspect-ratio:${ar.toFixed(3)};background-color:${esc(lead.sw)}" aria-label="Open ${esc(label(lead))}">${imgTag(lead,1)}</button>`+
+   (lead.cap?`<figcaption>${esc(lead.cap)}</figcaption>`:'')+`</figure>`+
+   (rest.length?`<div class="chr">${rest.map(p=>{const a=Math.min(Math.max(p.ar||1.5,.6),2);return`<button type="button" data-id="${esc(p.id)}" style="flex:${a.toFixed(3)} 1 calc(var(--rh) * ${a.toFixed(3)});aspect-ratio:${a.toFixed(3)};background:${esc(p.sw)}" aria-label="Open ${esc(label(p))}">${imgTag(p)}</button>`}).join('')}</div>`:'')+
+   (n>rest.length+1?`<button type="button" class="chall" data-all="${i}">See all ${nf(n)} photos</button>`:'')+`</div></article>`}
+let leadUrls=[];
+const ioLead=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;ioLead.unobserve(e.target);const im=e.target,p=photos.find(q=>q.id===im.dataset.full);
+  if(p)getFull(p.id).then(r=>{if(r?.blob&&im.isConnected){const u=URL.createObjectURL(r.blob);leadUrls.push(u);im.src=u}})}},{rootMargin:'400px'});
+function drawChapters(){
+  const src=chSrc();chs=chapters(src);const sec=$('chapters');sec.hidden=!chs.length&&(!!pub||photos.every(p=>p.sample));
+  for(const u of leadUrls)URL.revokeObjectURL(u);leadUrls=[];
+  const sample=photos.length&&photos.every(p=>p.sample);
+  $('chl').textContent=pub?`${nf(chs.length)} chapter${chs.length===1?'':'s'}, in the order I travelled. Open any photo to see it full screen.`
+    :sample?'Sample chapters. Add your photos and star your favourites to build the chapters of your own trip.'
+    :!chs.length?'Star your favourite photos and they’ll be grouped here by place, in the order you travelled.'
+    :'Your favourites, grouped by place in the order you travelled. This is how visitors will see your trip. Add a few words to any chapter, and captions to photos above.';
+  chShown=Math.min(Math.max(chShown,CHPAGE),chs.length);
+  $('chlist').innerHTML=chs.slice(0,chShown).map(chHtml).join('');
+  for(const im of $('chlist').querySelectorAll('img[data-full]'))ioLead.observe(im);
+  $('chmore').hidden=chShown>=chs.length;$('chmore').textContent=`Show ${nf(Math.min(CHPAGE,chs.length-chShown))} more chapters`}
+$('chmore').onclick=()=>{chShown+=CHPAGE;drawChapters()};
+$('chlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.closest('.ch'),c=chs[+a?.dataset.c];if(!c)return;
+  const id=b.dataset.id||c.ps[0].id;openLb(id,c.ps)});
+$('chlist').addEventListener('input',e=>{const t=e.target;if(!e.isTrusted||!t.matches('textarea.chn'))return;
+  const v=t.value.trim();if(v)notes[t.dataset.k]=v;else delete notes[t.dataset.k];try{st?.setItem('jpa-notes',JSON.stringify(notes))}catch(e){}});
+let chRaf=0;const chLater=()=>{if(!chRaf)chRaf=requestAnimationFrame(()=>{chRaf=0;drawChapters()})};
 /* the cover photo: chosen in the atlas, shown full-bleed at the top of the page */
 let coverId=null;try{coverId=st?.getItem('jpa-cover')||null}catch(e){}
 function coverPick(){const c=photos.find(p=>p.id===coverId);if(c)return c;
@@ -888,7 +1000,7 @@ async function drawCover(){const c=coverPick();document.body.classList.toggle('c
   if(coverShown===c.id)return;coverShown=c.id;im.classList.remove('ok');const u=c.sample?c.url:await fullUrl(c);if(coverShown===c.id&&u)im.src=u}
 $('cover').addEventListener('load',e=>e.target.classList.add('ok'));
 $('setcover').onclick=()=>{const p=cur();if(!p||p.sample)return;coverId=coverId===p.id?null:p.id;
-  if(coverId&&!p.fav)toggleFav();try{coverId?st?.setItem('jpa-cover',coverId):st?.removeItem('jpa-cover')}catch(e){}coverUI();drawCover()};
+  if(coverId&&!p.fav)toggleFav();try{coverId?st?.setItem('jpa-cover',coverId):st?.removeItem('jpa-cover')}catch(e){}coverUI();drawCover();chLater()};
 function coverUI(){const p=cur(),on=!!p&&p.id===coverId,b=$('setcover');b.hidden=!p||!!p.sample;b.setAttribute('aria-pressed',String(on));b.textContent=on?'Cover photo':'Use as cover';
   const c=photos.find(q=>q.id===coverId&&q.fav);$('xcover').textContent=c?`Cover photo: ${label(c)}.`:'No cover chosen yet: the first wide favourite will be used. Pick one with Use as cover.'}
 try{$('xt').value=st?.getItem('jpa-title')||$('xt').value;$('xi').value=st?.getItem('jpa-intro')??$('xi').value}catch(e){}
@@ -897,7 +1009,7 @@ $('xi').addEventListener('input',()=>{try{st?.setItem('jpa-intro',$('xi').value)
 $('exp').onclick=()=>{$('xpanel').hidden=!$('xpanel').hidden;if(!$('xpanel').hidden)$('xpanel').scrollIntoView({block:'nearest'})};
 $('xclose').onclick=()=>{$('xpanel').hidden=true};
 const loadZip=()=>window.JSZip?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
-const KEEP=['id','where','lat','lon','time','timeGuess','cam','lens','f','exp','iso','fl','fl35','ar','h','l','c','spark','pal','sw','mood'];
+const KEEP=['cap','id','where','lat','lon','time','timeGuess','cam','lens','f','exp','iso','fl','fl35','ar','h','l','c','spark','pal','sw','mood'];
 let exporting=false;
 $('xgo').onclick=async()=>{
   if(exporting)return;const msg=t=>{$('xmsg').textContent=t};
@@ -916,7 +1028,7 @@ $('xgo').onclick=async()=>{
         b.close?.()}
       g.file(`full/${p.id}.jpg`,full||p.thumb);if(mid)g.file(`mid/${p.id}.jpg`,mid);g.file(`thumb/${p.id}.jpg`,p.thumb);
       const o={};for(const k of KEEP)if(p[k]!=null&&p[k]!=='')o[k]=p[k];o.place=pname(p);out.push(o)}
-    g.file('photos.json',JSON.stringify({title:$('xt').value.trim()||'Japan photo atlas',intro:$('xi').value.trim(),exported:Date.now(),cover:cov.id,sizes:['thumb','mid','full'],photos:out}));
+    g.file('photos.json',JSON.stringify({title:$('xt').value.trim()||'Japan photo atlas',intro:$('xi').value.trim(),exported:Date.now(),cover:cov.id,sizes:['thumb','mid','full'],notes:Object.fromEntries(chapters(favs).map(c=>[c.key,notes[noteKey(c)]]).filter(x=>x[1])),photos:out}));
     msg('Packing the zip…');const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
     msg(`Zip ready (${(blob.size/1e6).toFixed(0)} MB). Confirm the download…`);
     await dl.save({filename:'japan-atlas-gallery.zip',data:blob});
@@ -930,7 +1042,7 @@ function refresh(refit){
   favUI();
   if(!cur())sel=byTime()[0]?.id||null;
   $('clear').hidden=!photos.some(p=>!p.sample);
-  drawCover();coverUI();
+  drawCover();coverUI();drawChapters();
   buildDays();drawChips();drawGrid();drawWheel();markSel();showViewer();if(!busy)findGroups();if(refit)fit();else drawPins();
 }
 
@@ -955,6 +1067,8 @@ async function upgrade(p){
     const mids=Array.isArray(pub.sizes)&&pub.sizes.includes('mid');
     photos=pub.photos.filter(p=>/^[a-z0-9]+$/i.test(p.id)&&Number.isFinite(p.h)).map(p=>({...p,fav:false,turl:'gallery/thumb/'+p.id+'.jpg',murl:mids?'gallery/mid/'+p.id+'.jpg':null,full:'gallery/full/'+p.id+'.jpg'}));
     if(typeof pub.cover==='string')coverId=pub.cover;
+    notes=pub.notes&&typeof pub.notes==='object'?pub.notes:{};
+    document.querySelector('header').after($('chapters'));
     const places=new Set(photos.filter(p=>p.lat!=null).map(pname)).size,ts=photos.map(p=>p.time).filter(Number.isFinite);
     const range=ts.length?[Math.min(...ts),Math.max(...ts)].map(t=>new Date(t).toLocaleDateString(undefined,{month:'short',year:'numeric'})):[];
     setStatus(`${nf(photos.length)} photo${photos.length===1?'':'s'}`+(places?` from ${nf(places)} place${places===1?'':'s'}`:'')+(range.length?', '+(range[0]===range[1]?range[0]:range.join(' to ')):''));

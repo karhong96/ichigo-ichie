@@ -14,6 +14,7 @@ Photos are read in the browser and never uploaded. They're stored in the browser
 ## Publishing your favourites
 
 1. In the atlas on claude.ai, star photos with **Favourite** (or press F), and pick one with **Use as cover** for the top of the page (otherwise the first wide favourite is used).
+   Write a caption on any photo (under its name, or in the full-screen view), and a few words for each chapter under **The trip**. Chapters are built from your favourites, grouped by place in the order you travelled.
 2. Click **Publish favourites**, set the site title and introduction, and click **Export zip**.
 3. Unzip it into this repository so the `gallery/` folder sits next to `index.html`, then commit and push.
 
