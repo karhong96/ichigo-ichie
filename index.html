@@ -40,7 +40,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:
 
 /* cover */
 header.band{padding-block:clamp(28px,5vw,64px) 0}
-header+.band{padding-top:clamp(20px,2.5vw,32px)}
+header+main>.band:first-child{padding-top:clamp(20px,2.5vw,32px)}
 /* the cover: one full-bleed photo, title set on it like a magazine cover */
 #cover,#ccap{display:none}
 body.cov header.band{position:relative;isolation:isolate;min-height:min(92svh,980px);display:flex;align-items:flex-end;padding-block:clamp(80px,12vw,160px) clamp(28px,5vw,64px);color:#fff;background:#101416}
@@ -88,8 +88,9 @@ textarea.chn:focus,.capin:focus{border-style:solid;border-color:var(--ink);outli
 .chall{margin-top:12px;font-size:14px;min-height:40px}
 #chmore{margin:40px auto 0;display:flex}
 .vcap{margin:0;font-size:17px;line-height:1.6;white-space:pre-line}
-.mapsec{display:none}
-body.pub .mapsec{display:block;margin:0 0 20px}
+/* the map heading is read out in both modes, and shown on the public site */
+.mapsec{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body.pub .mapsec{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;margin:0 0 20px}
 #lbcap{margin:8px 0 0;max-width:62ch;font-size:16px;line-height:1.55;color:#e9ece8;white-space:pre-line}
 #lb .capin{color:#e9ece8;border-color:rgba(255,255,255,.25);margin-top:8px;min-width:min(60ch,80vw)}
 #lb .capin:focus{border-color:#e9ece8}
@@ -290,7 +291,7 @@ html:has(#lb[open]){overflow:hidden}
     </div>
   </div>
 </header>
-
+<main id="main">
 <section class="band" aria-label="Map and photo">
   <div class="wrap"><h2 class="mapsec">Where each photo was taken</h2></div>
   <div class="wrap main">
@@ -378,6 +379,7 @@ html:has(#lb[open]){overflow:hidden}
     </div>
   </div>
 </section>
+</main>
 <footer class="band"><div class="wrap"><p id="foot">Photos are read in your browser and never uploaded. They're kept on this device only, resized to 1600 px, so they're still here next time you open the page. Repeat copies are skipped when you add them, and lookalikes can be reviewed under Duplicates. The location, date and camera details come from each photo's own data; a photo without GPS can be placed by typing the place name, pasting coordinates or clicking the map. Base map: Natural Earth.</p></div></footer>
 <div id="drop">Drop photos to add them</div>
 <dialog id="lb" aria-label="Photo">
@@ -1077,7 +1079,7 @@ async function upgrade(p){
     photos=pub.photos.filter(p=>/^[a-z0-9]+$/i.test(p.id)&&Number.isFinite(p.h)).map(p=>({...p,fav:false,turl:'gallery/thumb/'+p.id+'.jpg',murl:mids?'gallery/mid/'+p.id+'.jpg':null,full:'gallery/full/'+p.id+'.jpg'}));
     if(typeof pub.cover==='string')coverId=pub.cover;
     notes=pub.notes&&typeof pub.notes==='object'?pub.notes:{};
-    document.querySelector('header').after($('chapters'));
+    $('main').prepend($('chapters'));
     const places=new Set(photos.filter(p=>p.lat!=null).map(pname)).size,ts=photos.map(p=>p.time).filter(Number.isFinite);
     const range=ts.length?[Math.min(...ts),Math.max(...ts)].map(t=>new Date(t).toLocaleDateString(undefined,{month:'short',year:'numeric'})):[];
     setStatus(`${nf(photos.length)} photo${photos.length===1?'':'s'}`+(places?` from ${nf(places)} place${places===1?'':'s'}`:'')+(range.length?', '+(range[0]===range[1]?range[0]:range.join(' to ')):''));
