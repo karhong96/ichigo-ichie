@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ichigo Ichie (一期一会)</title>
+<title>Scenery of Japan</title>
 <meta name="description" content="Japan, one moment at a time. Photos from my travels, pinned where I took them.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Ichigo Ichie (一期一会)">
+<meta property="og:title" content="Scenery of Japan">
 <meta property="og:description" content="Japan, one moment at a time. Photos from my travels, pinned where I took them.">
 <meta property="og:url" content="https://karhong96.github.io/ichigo-ichie/">
 <meta property="og:image" content="https://karhong96.github.io/ichigo-ichie/gallery/cover.jpg">
@@ -279,7 +279,7 @@ html:has(#lb[open]){overflow:hidden}
   <img id="cover" alt="" fetchpriority="high"><p id="ccap"></p><p class="kanji" lang="ja" aria-hidden="true"><span>一</span><span>期</span><span>一</span><span>会</span></p>
   <div class="wrap">
     <div>
-      <h1 id="ttl">Ichigo Ichie <span lang="ja" class="sr">(一期一会)</span></h1>
+      <h1 id="ttl">Scenery of Japan</h1>
       <p id="intro">Your photos pinned where you took them, replayed day by day and sorted by colour and mood.</p>
       <div id="status" role="status">Loading…</div>
     </div>
@@ -371,7 +371,7 @@ html:has(#lb[open]){overflow:hidden}
       <p class="note" id="xcover"></p>
     </div>
     <div class="xform">
-      <label for="xt">Site title</label><input id="xt" type="text" maxlength="80" value="Ichigo Ichie">
+      <label for="xt">Site title</label><input id="xt" type="text" maxlength="80" value="Scenery of Japan">
       <label for="xi">Introduction</label><textarea id="xi" rows="3" maxlength="400" placeholder="A line or two for visitors, like where and when you travelled">Japan, one moment at a time. Photos from my travels, pinned where I took them.</textarea>
       <div class="xb"><button id="xgo" type="button">Export zip</button><button id="xclose" type="button">Close</button></div>
       <p id="xmsg" role="status"></p>
@@ -1037,7 +1037,7 @@ $('xgo').onclick=async()=>{
         b.close?.()}
       g.file(`full/${p.id}.jpg`,full||p.thumb);if(mid)g.file(`mid/${p.id}.jpg`,mid);g.file(`thumb/${p.id}.jpg`,p.thumb);
       const o={};for(const k of KEEP)if(p[k]!=null&&p[k]!=='')o[k]=p[k];o.place=pname(p);out.push(o)}
-    g.file('photos.json',JSON.stringify({title:$('xt').value.trim()||'Ichigo Ichie',intro:$('xi').value.trim(),exported:Date.now(),cover:cov.id,sizes:['thumb','mid','full'],notes:Object.fromEntries(chapters(favs).map(c=>[c.key,notes[noteKey(c)]]).filter(x=>x[1])),photos:out}));
+    g.file('photos.json',JSON.stringify({title:$('xt').value.trim()||'Scenery of Japan',intro:$('xi').value.trim(),exported:Date.now(),cover:cov.id,sizes:['thumb','mid','full'],notes:Object.fromEntries(chapters(favs).map(c=>[c.key,notes[noteKey(c)]]).filter(x=>x[1])),photos:out}));
     msg('Packing the zip…');const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
     msg(`Zip ready (${(blob.size/1e6).toFixed(0)} MB). Confirm the download…`);
     await dl.save({filename:'japan-atlas-gallery.zip',data:blob});
@@ -1071,7 +1071,7 @@ async function upgrade(p){
   try{const r=await fetch('gallery/photos.json',{cache:'no-cache'});if(r.ok)pub=await r.json()}catch(e){}
   if(pub&&Array.isArray(pub.photos)){
     document.body.classList.add('pub');
-    if(pub.title&&pub.title.trim()!=='Ichigo Ichie'){$('ttl').textContent=pub.title;document.title=pub.title}
+    if(pub.title&&pub.title.trim()!=='Scenery of Japan'){$('ttl').textContent=pub.title;document.title=pub.title}
     $('intro').textContent=pub.intro||'';
     const mids=Array.isArray(pub.sizes)&&pub.sizes.includes('mid');
     photos=pub.photos.filter(p=>/^[a-z0-9]+$/i.test(p.id)&&Number.isFinite(p.h)).map(p=>({...p,fav:false,turl:'gallery/thumb/'+p.id+'.jpg',murl:mids?'gallery/mid/'+p.id+'.jpg':null,full:'gallery/full/'+p.id+'.jpg'}));

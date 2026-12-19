@@ -1,4 +1,4 @@
-# Ichigo Ichie
+# Scenery of Japan
 
 Japan, one moment at a time. A photo atlas of Japan: each photo pinned where it was taken, replayed day by day, told in chapters and sorted by colour and mood.
 
