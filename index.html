@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Japan photo atlas</title>
+<meta name="description" content="Photos from my travels in Japan, pinned where I took them.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Japan photo atlas">
+<meta property="og:description" content="Photos from my travels in Japan, pinned where I took them.">
+<meta property="og:url" content="https://karhong96.github.io/japan-photo-atlas/">
+<meta property="og:image" content="https://karhong96.github.io/japan-photo-atlas/gallery/cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#15191b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e2a2f'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ff7a1a'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A personal photo atlas of Japan: drop in your photos and each one is pinned on a map of Japan from its GPS data, with a timeline slider that replays the trip day by day and draws the route. A second view sorts the photos by colour and mood, such as sakura pink, neon night or blue hour, on a colour wheel. Photos are read in the browser and never uploaded. Like a travel map, photo journal or colour-sorted gallery. Photos without GPS can be placed by typing a place name, searching the web or asking Claude to recognise the photo. Favourites can be published as a public read-only gallery.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +40,22 @@ body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--font);overflow-x:
 /* cover */
 header.band{padding-block:clamp(28px,5vw,64px) 0}
 header+.band{padding-top:clamp(20px,2.5vw,32px)}
+/* the cover: one full-bleed photo, title set on it like a magazine cover */
+#cover,#ccap{display:none}
+body.cov header.band{position:relative;isolation:isolate;min-height:min(92svh,980px);display:flex;align-items:flex-end;padding-block:clamp(80px,12vw,160px) clamp(28px,5vw,64px);color:#fff;background:#101416}
+body.cov #cover{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%;z-index:-2;opacity:0;transition:opacity .8s}
+body.cov #cover.ok{opacity:1}
+body.cov header.band::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(10,13,15,.82) 0%,rgba(10,13,15,.35) 38%,rgba(10,13,15,0) 62%),linear-gradient(to bottom,rgba(10,13,15,.35),rgba(10,13,15,0) 22%)}
+body.cov header .wrap{width:100%}
+body.cov h1{font-size:clamp(48px,9vw,128px);text-shadow:0 2px 24px rgba(0,0,0,.35)}
+body.cov header p{color:rgba(255,255,255,.86);font-size:clamp(17px,1.6vw,20px)}
+body.cov #status{color:rgba(255,255,255,.72)}
+body.cov #ccap{display:block;position:absolute;top:clamp(16px,2.5vw,28px);right:max(5vw,16px);margin:0;font-size:13px;color:rgba(255,255,255,.8);text-shadow:0 1px 6px rgba(0,0,0,.6);max-width:60vw;text-align:right}
+body.cov header .btn:not(.solid),body.cov header button{background:rgba(16,20,22,.55);color:#fff;border-color:rgba(255,255,255,.35)}
+body.cov header .solid{background:#fff;color:#101416;border-color:#fff}
+body.cov header :focus-visible,body.cov header .btn:focus-within{outline-color:#fff}
+#setcover[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+@media(prefers-reduced-motion:reduce){body.cov #cover{transition:none}}
 header .wrap{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
 h1{font-size:clamp(40px,7vw,84px);line-height:.95;margin:0;font-weight:800;letter-spacing:-.035em}
 header p{margin:14px 0 0;max-width:46ch;color:var(--mute);font-size:17px}
@@ -211,6 +237,7 @@ html:has(#lb[open]){overflow:hidden}
 </head>
 <body>
 <header class="band">
+  <img id="cover" alt="" fetchpriority="high"><p id="ccap"></p>
   <div class="wrap">
     <div>
       <h1 id="ttl">Japan photo atlas</h1>
@@ -252,6 +279,7 @@ html:has(#lb[open]){overflow:hidden}
         <button id="next" type="button">Later</button>
         <button id="fav" class="own" type="button" aria-pressed="false">☆ Favourite</button>
         <button id="place" class="own" type="button">Set place</button>
+        <button id="setcover" class="own" type="button" aria-pressed="false">Use as cover</button>
         <button id="del" class="own" type="button" hidden>Remove</button>
       </div>
       <div class="placer own" id="placer" hidden>
@@ -287,8 +315,9 @@ html:has(#lb[open]){overflow:hidden}
   <div class="wrap xgrid">
     <div>
       <h2>Publish your favourites</h2>
-      <p class="lead">Star photos with <b>Favourite</b> (or press F), then export them here. The zip holds web-sized copies (1400 px, with the original camera data removed) plus each photo's place, date, camera settings and colours. Upload it in your chat with Claude to put it on your public site.</p>
+      <p class="lead">Star photos with <b>Favourite</b> (or press F), then export them here. The zip holds web-sized copies (1600 px, plus smaller sizes for fast loading, with the original camera data removed) plus each photo's place, date, camera settings and colours. Upload it in your chat with Claude to put it on your public site.</p>
       <p class="xcount" id="xcount"></p>
+      <p class="note" id="xcover"></p>
     </div>
     <div class="xform">
       <label for="xt">Site title</label><input id="xt" type="text" maxlength="80" value="Japan photo atlas">
@@ -644,7 +673,7 @@ function showViewer(){
     !p.sample&&p.name&&['File',p.name]].filter(Boolean);
   $('vmeta').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[2]?r[1]:esc(r[1])}</dd>`).join('');
   $('prev').disabled=i<=0;$('next').disabled=i>=list.length-1;
-  $('place').textContent=p.lat!=null?'Change place':'Set place';$('fav').hidden=!!p.sample;$('fav').setAttribute('aria-pressed',String(!!p.fav));$('fav').textContent=p.fav?'★ Favourite':'☆ Favourite';$('del').hidden=!!p.sample;
+  $('place').textContent=p.lat!=null?'Change place':'Set place';$('fav').hidden=!!p.sample;$('fav').setAttribute('aria-pressed',String(!!p.fav));$('fav').textContent=p.fav?'★ Favourite':'☆ Favourite';$('del').hidden=!!p.sample;coverUI();
   if(lb.open)drawLb();
 }
 const stepSel=d=>{const l=byTime(),i=l.findIndex(p=>p.id===sel);const n=l[i+d];if(n)select(n.id)};
@@ -760,7 +789,7 @@ const flOf=p=>{const v=+(p.fl35||p.fl);return v>0?Math.round(v):null};
 const ORD={hue:'by colour',time:'by time',fl:'by focal length'};
 /* the grid shows 150 tiles at a time and adds more as you scroll */
 const PAGE=150;let gl=[],shown=0;
-const tileHtml=p=>`<button type="button" data-id="${esc(p.id)}" class="${p.id===sel?'sel':''}" style="${tile(p.ar)}" aria-label="${esc(label(p))}"><img src="${esc(p.turl||p.url)}" alt="" loading="lazy" decoding="async" style="background:${esc(p.sw)}"><i style="background:${esc(p.sw)}"></i>${order==='fl'&&flOf(p)?`<b class="fl">${flOf(p)} mm</b>`:''}${p.fav&&!pub?'<b class="star" aria-hidden="true">★</b>':''}</button>`;
+const tileHtml=p=>`<button type="button" data-id="${esc(p.id)}" class="${p.id===sel?'sel':''}" style="${tile(p.ar)}" aria-label="${esc(label(p))}"><img src="${esc(p.turl||p.url)}"${p.murl?` srcset="${esc(p.turl)} 400w, ${esc(p.murl)} 800w" sizes="(max-width:600px) 50vw, 300px"`:''} alt="" loading="lazy" decoding="async" style="background:${esc(p.sw)}"><i style="background:${esc(p.sw)}"></i>${order==='fl'&&flOf(p)?`<b class="fl">${flOf(p)} mm</b>`:''}${p.fav&&!pub?'<b class="star" aria-hidden="true">★</b>':''}</button>`;
 function drawGrid(){
   gl=gridList();shown=Math.min(Math.max(shown,PAGE),gl.length);$('order').textContent='Order: '+(ORD[order]||ORD.hue);
   const top=order==='fl'?Object.entries(gl.reduce((m,p)=>{const v=flOf(p);if(v)m[v]=(m[v]||0)+1;return m},{})).sort((x,y)=>y[1]-x[1])[0]:null;
@@ -848,6 +877,20 @@ function toggleFav(){const p=cur();if(!p||p.sample)return;p.fav=!p.fav;save(p);
   const b=$('grid').querySelector(`[data-id="${CSS.escape(p.id)}"]`);if(b){b.querySelector('.star')?.remove();if(p.fav)b.insertAdjacentHTML('beforeend','<b class="star" aria-hidden="true">★</b>')}
   showViewer();drawChips();favUI();if(mood==='fav'){drawGrid();drawPins();drawWheel();markSel()}}
 $('fav').onclick=toggleFav;
+/* the cover photo: chosen in the atlas, shown full-bleed at the top of the page */
+let coverId=null;try{coverId=st?.getItem('jpa-cover')||null}catch(e){}
+function coverPick(){const c=photos.find(p=>p.id===coverId);if(c)return c;
+  if(!pub)return null;const l=byTime();return l.find(p=>(p.ar||1.5)>=1.3)||l[0]||null}
+let coverShown=null;
+async function drawCover(){const c=coverPick();document.body.classList.toggle('cov',!!c);const im=$('cover');
+  if(!c){coverShown=null;im.removeAttribute('src');return}
+  $('ccap').textContent=[label(c),c.time!=null&&!c.timeGuess?new Date(c.time).toLocaleDateString(undefined,{month:'long',year:'numeric'}):''].filter(Boolean).join(', ');
+  if(coverShown===c.id)return;coverShown=c.id;im.classList.remove('ok');const u=c.sample?c.url:await fullUrl(c);if(coverShown===c.id&&u)im.src=u}
+$('cover').addEventListener('load',e=>e.target.classList.add('ok'));
+$('setcover').onclick=()=>{const p=cur();if(!p||p.sample)return;coverId=coverId===p.id?null:p.id;
+  if(coverId&&!p.fav)toggleFav();try{coverId?st?.setItem('jpa-cover',coverId):st?.removeItem('jpa-cover')}catch(e){}coverUI();drawCover()};
+function coverUI(){const p=cur(),on=!!p&&p.id===coverId,b=$('setcover');b.hidden=!p||!!p.sample;b.setAttribute('aria-pressed',String(on));b.textContent=on?'Cover photo':'Use as cover';
+  const c=photos.find(q=>q.id===coverId&&q.fav);$('xcover').textContent=c?`Cover photo: ${label(c)}.`:'No cover chosen yet: the first wide favourite will be used. Pick one with Use as cover.'}
 try{$('xt').value=st?.getItem('jpa-title')||$('xt').value;$('xi').value=st?.getItem('jpa-intro')??$('xi').value}catch(e){}
 $('xt').addEventListener('input',()=>{try{st?.setItem('jpa-title',$('xt').value)}catch(e){}});
 $('xi').addEventListener('input',()=>{try{st?.setItem('jpa-intro',$('xi').value)}catch(e){}});
@@ -860,15 +903,20 @@ $('xgo').onclick=async()=>{
   if(exporting)return;const msg=t=>{$('xmsg').textContent=t};
   const dl=await window.claude?.use?.('downloads');if(!dl)return msg('Export works in the atlas on claude.ai, where your photos are stored.');
   const favs=byTime().filter(p=>p.fav&&!p.sample);if(!favs.length)return msg('Star some photos first.');
+  const cov=favs.find(p=>p.id===coverId)||favs.find(p=>(p.ar||1.5)>=1.3)||favs[0];
   exporting=true;$('xgo').disabled=true;
   try{
     await loadZip();const zip=new JSZip(),g=zip.folder('gallery'),out=[];
     for(let i=0;i<favs.length;i++){const p=favs[i];msg(`Preparing ${nf(i+1)} of ${nf(favs.length)}…`);
       let full=(await getFull(p.id))?.blob;
-      if(full){const b=await createImageBitmap(full),c=toCanvas(b,1400);b.close?.();full=await blobOf(c,.82)}
-      g.file(`full/${p.id}.jpg`,full||p.thumb);g.file(`thumb/${p.id}.jpg`,p.thumb);
+      let mid=null;
+      if(full){const b=await createImageBitmap(full);full=await blobOf(toCanvas(b,1600),.85);mid=await blobOf(toCanvas(b,800),.8);
+        if(p.id===cov.id){const oc=document.createElement('canvas');oc.width=1200;oc.height=630;const k=Math.max(1200/b.width,630/b.height),w=b.width*k,h=b.height*k;
+          oc.getContext('2d').drawImage(b,(1200-w)/2,(630-h)*.45,w,h);g.file('cover.jpg',await blobOf(oc,.85))}
+        b.close?.()}
+      g.file(`full/${p.id}.jpg`,full||p.thumb);if(mid)g.file(`mid/${p.id}.jpg`,mid);g.file(`thumb/${p.id}.jpg`,p.thumb);
       const o={};for(const k of KEEP)if(p[k]!=null&&p[k]!=='')o[k]=p[k];o.place=pname(p);out.push(o)}
-    g.file('photos.json',JSON.stringify({title:$('xt').value.trim()||'Japan photo atlas',intro:$('xi').value.trim(),exported:Date.now(),photos:out}));
+    g.file('photos.json',JSON.stringify({title:$('xt').value.trim()||'Japan photo atlas',intro:$('xi').value.trim(),exported:Date.now(),cover:cov.id,sizes:['thumb','mid','full'],photos:out}));
     msg('Packing the zip…');const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
     msg(`Zip ready (${(blob.size/1e6).toFixed(0)} MB). Confirm the download…`);
     await dl.save({filename:'japan-atlas-gallery.zip',data:blob});
@@ -882,6 +930,7 @@ function refresh(refit){
   favUI();
   if(!cur())sel=byTime()[0]?.id||null;
   $('clear').hidden=!photos.some(p=>!p.sample);
+  drawCover();coverUI();
   buildDays();drawChips();drawGrid();drawWheel();markSel();showViewer();if(!busy)findGroups();if(refit)fit();else drawPins();
 }
 
@@ -903,7 +952,9 @@ async function upgrade(p){
     document.body.classList.add('pub');
     if(pub.title){$('ttl').textContent=pub.title;document.title=pub.title}
     $('intro').textContent=pub.intro||'';
-    photos=pub.photos.filter(p=>/^[a-z0-9]+$/i.test(p.id)&&Number.isFinite(p.h)).map(p=>({...p,fav:false,turl:'gallery/thumb/'+p.id+'.jpg',full:'gallery/full/'+p.id+'.jpg'}));
+    const mids=Array.isArray(pub.sizes)&&pub.sizes.includes('mid');
+    photos=pub.photos.filter(p=>/^[a-z0-9]+$/i.test(p.id)&&Number.isFinite(p.h)).map(p=>({...p,fav:false,turl:'gallery/thumb/'+p.id+'.jpg',murl:mids?'gallery/mid/'+p.id+'.jpg':null,full:'gallery/full/'+p.id+'.jpg'}));
+    if(typeof pub.cover==='string')coverId=pub.cover;
     const places=new Set(photos.filter(p=>p.lat!=null).map(pname)).size,ts=photos.map(p=>p.time).filter(Number.isFinite);
     const range=ts.length?[Math.min(...ts),Math.max(...ts)].map(t=>new Date(t).toLocaleDateString(undefined,{month:'short',year:'numeric'})):[];
     setStatus(`${nf(photos.length)} photo${photos.length===1?'':'s'}`+(places?` from ${nf(places)} place${places===1?'':'s'}`:'')+(range.length?', '+(range[0]===range[1]?range[0]:range.join(' to ')):''));

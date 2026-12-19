@@ -13,11 +13,11 @@ Photos are read in the browser and never uploaded. They're stored in the browser
 
 ## Publishing your favourites
 
-1. In the atlas on claude.ai, star photos with **Favourite** (or press F).
+1. In the atlas on claude.ai, star photos with **Favourite** (or press F), and pick one with **Use as cover** for the top of the page (otherwise the first wide favourite is used).
 2. Click **Publish favourites**, set the site title and introduction, and click **Export zip**.
 3. Unzip it into this repository so the `gallery/` folder sits next to `index.html`, then commit and push.
 
-When `gallery/photos.json` is present, the page opens as a read-only public gallery of those photos. The exported copies are 1400 px and carry no camera metadata; place, date, camera settings and colours come from `photos.json`.
+When `gallery/photos.json` is present, the page opens as a read-only public gallery of those photos. The export holds each photo at 1600 px, 800 px (grid on sharp screens) and 400 px, plus `gallery/cover.jpg` (1200×630) used as the link preview when the site is shared. None carry camera metadata; place, date, camera settings and colours come from `photos.json`.
 
 ## Running it
 
