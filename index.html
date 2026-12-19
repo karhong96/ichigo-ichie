@@ -128,6 +128,7 @@ dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
 #map text.n{pointer-events:none}
 body.pub .own{display:none!important}
 #fav[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#grid .fl{position:absolute;left:8px;bottom:12px;background:rgba(0,0,0,.62);color:#fff;font-size:13px;font-weight:600;padding:1px 7px;border-radius:3px;line-height:1.5}
 #grid .star{position:absolute;top:4px;right:7px;color:#fff;font-size:17px;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.8);font-weight:400}
 .xpanel{background:var(--sheet);border-top:1px solid var(--line)}
 .xgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 40px}
@@ -426,7 +427,7 @@ async function addFiles(list){
         lat:Number.isFinite(ex.latitude)?ex.latitude:null,lon:Number.isFinite(ex.longitude)?ex.longitude:null,
         time:good?t.getTime():(f.lastModified||null),timeGuess:!good,
         cam:[ex.Make,ex.Model].filter(Boolean).join(' ').replace(/^(\w+) \1/i,'$1'),lens:ex.LensModel||'',
-        f:ex.FNumber,exp:ex.ExposureTime,iso:ex.ISO,fl:ex.FocalLength,ar:c.width/c.height,dh:dhash(th),...analyze(c)};
+        f:ex.FNumber,exp:ex.ExposureTime,iso:ex.ISO,fl:ex.FocalLength,fl35:ex.FocalLengthIn35mmFormat||null,ar:c.width/c.height,dh:dhash(th),...analyze(c)};
       if(photos.some(q=>isDup(p,q))||fresh.some(q=>isDup(p,q))){dup++;continue}fresh.push(p);
       const [full,thumb]=await Promise.all([blobOf(c,.88),blobOf(th,.8)]);
       p.thumb=thumb;p.turl=URL.createObjectURL(thumb);photos.push(p);await save(p,full);ok++;if(p.lat==null)nogps++;
@@ -559,7 +560,7 @@ function showViewer(){
   $('vplace').textContent=label(p);
   const i=list.indexOf(p);$('vpos').textContent=`${nf(i+1)} of ${nf(list.length)}`;
   $('vpal').innerHTML=p.pal.map(c=>`<i style="background:${esc(c)}" title="${esc(c)}"></i>`).join('');
-  const m=MOOD[p.mood],set=[p.f&&'f/'+(+p.f).toFixed(1).replace(/\.0$/,''),p.exp&&fmtExp(p.exp),p.iso&&'ISO '+p.iso,p.fl&&Math.round(p.fl)+' mm'].filter(Boolean).join(' · ');
+  const m=MOOD[p.mood],set=[p.f&&'f/'+(+p.f).toFixed(1).replace(/\.0$/,''),p.exp&&fmtExp(p.exp),p.iso&&'ISO '+p.iso,p.fl&&Math.round(p.fl)+' mm'+(p.fl35&&Math.round(p.fl35)!==Math.round(p.fl)?` (${Math.round(p.fl35)} mm equiv.)`:'')].filter(Boolean).join(' · ');
   const rows=[
     ['Place',p.lat!=null?pname(p):'No GPS in this photo'],
     ['Taken',p.time!=null?fmtTime(p.time)+(p.timeGuess?' (file date)':''):'Unknown'],
@@ -677,13 +678,18 @@ function drawChips(){
 }
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mood=b.dataset.m;drawChips();drawGrid();drawWheel();markSel();drawPins()});
 function gridList(){const l=photos.filter(inF);
+  if(order==='fl')return l.sort((a,b)=>(flOf(a)??9e9)-(flOf(b)??9e9)||(a.time??9e15)-(b.time??9e15));
   return order==='hue'?l.sort((a,b)=>(a.c<0.06)-(b.c<0.06)||a.h-b.h||a.l-b.l):l.sort((a,b)=>(a.time??9e15)-(b.time??9e15))}
+/* focal length: the 35 mm equivalent when the photo recorded it, so phone and camera shots compare fairly */
+const flOf=p=>{const v=+(p.fl35||p.fl);return v>0?Math.round(v):null};
+const ORD={hue:'by colour',time:'by time',fl:'by focal length'};
 /* the grid shows 150 tiles at a time and adds more as you scroll */
 const PAGE=150;let gl=[],shown=0;
-const tileHtml=p=>`<button type="button" data-id="${esc(p.id)}" class="${p.id===sel?'sel':''}" style="${tile(p.ar)}" aria-label="${esc(label(p))}"><img src="${esc(p.turl||p.url)}" alt="" loading="lazy" decoding="async"><i style="background:${esc(p.sw)}"></i>${p.fav&&!pub?'<b class="star" aria-hidden="true">★</b>':''}</button>`;
+const tileHtml=p=>`<button type="button" data-id="${esc(p.id)}" class="${p.id===sel?'sel':''}" style="${tile(p.ar)}" aria-label="${esc(label(p))}"><img src="${esc(p.turl||p.url)}" alt="" loading="lazy" decoding="async"><i style="background:${esc(p.sw)}"></i>${order==='fl'&&flOf(p)?`<b class="fl">${flOf(p)} mm</b>`:''}${p.fav&&!pub?'<b class="star" aria-hidden="true">★</b>':''}</button>`;
 function drawGrid(){
-  gl=gridList();shown=Math.min(Math.max(shown,PAGE),gl.length);$('order').textContent='Order: '+(order==='hue'?'by colour':'by time');
-  $('gcount').textContent=`${nf(gl.length)} photo${gl.length===1?'':'s'}`+(mood==='all'?'':' · '+(mood==='fav'?'Favourites':MOOD[mood].n));
+  gl=gridList();shown=Math.min(Math.max(shown,PAGE),gl.length);$('order').textContent='Order: '+(ORD[order]||ORD.hue);
+  const top=order==='fl'?Object.entries(gl.reduce((m,p)=>{const v=flOf(p);if(v)m[v]=(m[v]||0)+1;return m},{})).sort((x,y)=>y[1]-x[1])[0]:null;
+  $('gcount').textContent=`${nf(gl.length)} photo${gl.length===1?'':'s'}`+(top&&top[1]>1?` · most used ${top[0]} mm (${nf(top[1])})`:'')+(mood==='all'?'':' · '+(mood==='fav'?'Favourites':MOOD[mood].n));
   $('grid').innerHTML=gl.length?gl.slice(0,shown).map(tileHtml).join(''):'<p class="empty">No photos in this mood.</p>';moreBtn();
 }
 function more(){if(shown>=gl.length)return;$('grid').insertAdjacentHTML('beforeend',gl.slice(shown,shown+PAGE).map(tileHtml).join(''));shown=Math.min(shown+PAGE,gl.length);moreBtn()}
@@ -691,7 +697,7 @@ function moreBtn(){const left=gl.length-shown;$('more').hidden=left<=0;$('more')
 $('more').onclick=more;
 const ioMore=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))more()},{rootMargin:'600px'});ioMore.observe($('more'));
 $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.id,true)});
-$('order').onclick=()=>{order=order==='hue'?'time':'hue';try{st?.setItem('jpa-order',order)}catch(e){}shown=0;drawGrid()};
+$('order').onclick=()=>{const k=Object.keys(ORD);order=k[(k.indexOf(order)+1)%k.length];try{st?.setItem('jpa-order',order)}catch(e){}shown=0;drawGrid()};
 addEventListener('claude:export',e=>e.detail.setRows('#grid',byTime().map(p=>({Photo:p.sample?p.title+' (sample)':p.name,Place:pname(p),Taken:p.time!=null?fmtTime(p.time):'',Mood:MOOD[p.mood].n,'Main colour':p.sw,Camera:p.cam||'',Latitude:p.lat??'',Longitude:p.lon??''}))));
 
 /* ---------- duplicate review ---------- */
@@ -733,7 +739,7 @@ $('xi').addEventListener('input',()=>{try{st?.setItem('jpa-intro',$('xi').value)
 $('exp').onclick=()=>{$('xpanel').hidden=!$('xpanel').hidden;if(!$('xpanel').hidden)$('xpanel').scrollIntoView({block:'nearest'})};
 $('xclose').onclick=()=>{$('xpanel').hidden=true};
 const loadZip=()=>window.JSZip?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
-const KEEP=['id','where','lat','lon','time','timeGuess','cam','lens','f','exp','iso','fl','ar','h','l','c','spark','pal','sw','mood'];
+const KEEP=['id','where','lat','lon','time','timeGuess','cam','lens','f','exp','iso','fl','fl35','ar','h','l','c','spark','pal','sw','mood'];
 let exporting=false;
 $('xgo').onclick=async()=>{
   if(exporting)return;const msg=t=>{$('xmsg').textContent=t};
