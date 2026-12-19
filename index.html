@@ -46,12 +46,12 @@ header+main>.band:first-child{padding-top:clamp(20px,2.5vw,32px)}
 body.cov header.band{position:relative;isolation:isolate;min-height:min(92svh,980px);display:flex;align-items:flex-end;padding-block:clamp(80px,12vw,160px) clamp(28px,5vw,64px);color:#fff;background:#101416}
 body.cov #cover{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%;z-index:-2;opacity:0;transition:opacity .8s}
 body.cov #cover.ok{opacity:1}
-body.cov header.band::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(10,13,15,.82) 0%,rgba(10,13,15,.35) 38%,rgba(10,13,15,0) 62%),linear-gradient(to bottom,rgba(10,13,15,.35),rgba(10,13,15,0) 22%)}
+body.cov header.band::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(10,13,15,.85) 0%,rgba(10,13,15,.66) 38%,rgba(10,13,15,.3) 60%,rgba(10,13,15,0) 78%),linear-gradient(to bottom,rgba(10,13,15,.6),rgba(10,13,15,0) 16%)}
 body.cov header .wrap{width:100%}
 body.cov h1{font-size:clamp(48px,9vw,128px);text-shadow:0 2px 24px rgba(0,0,0,.35)}
 body.cov header p{color:rgba(255,255,255,.86);font-size:clamp(17px,1.6vw,20px)}
-body.cov #status{color:rgba(255,255,255,.72)}
-body.cov #ccap{display:block;position:absolute;top:clamp(16px,2.5vw,28px);left:max(5vw,16px);margin:0;font-size:13px;color:rgba(255,255,255,.8);text-shadow:0 1px 6px rgba(0,0,0,.6);max-width:55vw}
+body.cov #status{color:rgba(255,255,255,.8)}
+body.cov #ccap{display:block;position:absolute;top:clamp(16px,2.5vw,28px);left:max(5vw,16px);margin:0;font-size:13px;color:rgba(255,255,255,.9);text-shadow:0 1px 2px rgba(0,0,0,.8),0 0 10px rgba(0,0,0,.55);max-width:55vw}
 /* 日本の風景 set top to bottom down the right of the cover, like a poster or a book spine */
 .kanji{display:none}
 body.cov.kj .kanji{display:block;position:absolute;top:clamp(20px,3.5vw,52px);right:max(5vw,16px);margin:0;writing-mode:vertical-rl;text-orientation:upright;font:800 clamp(46px,7.4vw,116px)/1 var(--font);letter-spacing:.06em;color:#fff;text-shadow:0 2px 28px rgba(0,0,0,.45),0 0 2px rgba(0,0,0,.25);pointer-events:none;user-select:none}
@@ -59,7 +59,7 @@ body.cov.kj .kanji{display:block;position:absolute;top:clamp(20px,3.5vw,52px);ri
 .kanji span:nth-child(2){animation-delay:.18s}.kanji span:nth-child(3){animation-delay:.36s}.kanji span:nth-child(4){animation-delay:.54s}.kanji span:nth-child(5){animation-delay:.72s}
 @keyframes kj{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.kanji span{animation:none}}
-body.cov.kj header.band::before{background:linear-gradient(to top,rgba(10,13,15,.82) 0%,rgba(10,13,15,.35) 38%,rgba(10,13,15,0) 62%),linear-gradient(to bottom,rgba(10,13,15,.35),rgba(10,13,15,0) 22%),linear-gradient(to left,rgba(10,13,15,.32),rgba(10,13,15,0) 30%)}
+body.cov.kj header.band::before{background:linear-gradient(to top,rgba(10,13,15,.85) 0%,rgba(10,13,15,.66) 38%,rgba(10,13,15,.3) 60%,rgba(10,13,15,0) 78%),linear-gradient(to bottom,rgba(10,13,15,.6),rgba(10,13,15,0) 16%),linear-gradient(to left,rgba(10,13,15,.32),rgba(10,13,15,0) 30%)}
 body.cov header .btn:not(.solid),body.cov header button{background:rgba(16,20,22,.55);color:#fff;border-color:rgba(255,255,255,.35)}
 body.cov header .solid{background:#fff;color:#101416;border-color:#fff}
 body.cov header :focus-visible,body.cov header .btn:focus-within{outline-color:#fff}
