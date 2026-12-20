@@ -1,5 +1,7 @@
 # Scenery of Japan
 
+> **Moved.** The published atlas now lives at https://karhonglim.github.io/scenery-of-japan/, below the season slideshow (repository karhonglim/scenery-of-japan). This site's address forwards there, keeping any `#photo-…` link. The full atlas app is in this repository's history, before the redirect commit.
+
 Japan, one moment at a time. A photo atlas of Japan: each photo pinned where it was taken, replayed day by day, told in chapters and sorted by colour and mood.
 
 A single-page web app for Japan travel photos:
